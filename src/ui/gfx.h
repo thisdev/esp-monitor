@@ -113,6 +113,7 @@ inline bool newDay() { return now.tm_yday != prevDay; }
 void readTime();
 int tzOffsetMin();     // local time − UTC
 String locationName(); // configured name, else the weather station, else "Weather"
+extern const char *placeOverride;  // screenshot preview: show this place name instead
 
 }  // namespace ui
 

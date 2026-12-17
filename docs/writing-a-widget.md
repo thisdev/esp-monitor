@@ -153,7 +153,13 @@ no new outgoing connection without a setting that is off by default.
 ## Sharing a widget
 
 - **Pull request:** a widget only adds its folder, so pull requests don't conflict with each
-  other. Check the list in [CONTRIBUTING.md](../CONTRIBUTING.md).
+  other.
+  1. Fork the repository on GitHub and clone your fork.
+  2. `git checkout -b widget-<name>`, add `src/widgets/<name>/`, commit.
+  3. Check: `pio run` builds without warnings, `python3 scripts/i18n_check.py` passes,
+     `./scripts/release-check.sh` finds no secrets, the widget looks right on a real device
+     (edges!) and `heap` in `/api/status` stays above ~25 KB.
+  4. `git push` and open a pull request; a screenshot (`/api/screenshot?lang=en`) helps.
 - **For yourself:** keep the folder in your fork; updates from upstream merge without conflicts
   because no shared file changes.
 - **Removing one:** delete its folder. Its settings stay in the device's memory and are used

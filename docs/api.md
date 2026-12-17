@@ -45,6 +45,7 @@ rest_command:
 | `POST /api/brightness?value=0..255` | preview a brightness for 10 seconds |
 | `GET /api/screenshot` | the current screen as a 240×240 24-bit BMP |
 | `GET /api/screenshot?sim=HHMM&icon=N` | home screen preview at another time of day / with weather icon N (0–12, order of `WxIcon` in `src/sources/weather.h`) |
+| `GET /api/screenshot?lang=en&place=Berlin` | any screen in another language / with another place name; the settings stay unchanged |
 
 ## Information
 

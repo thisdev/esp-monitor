@@ -2,7 +2,7 @@
 
 Open firmware for the **GeekMagic SmallTV-Ultra**:
 
-| | |
+| Part | Model |
 |---|---|
 | Chip | ESP8266 (ESP-12F module, 4 MB flash) |
 | Display | ST7789, 240×240 IPS, SPI |
@@ -18,19 +18,34 @@ Other GeekMagic models (SmallTV Pro, …) use different hardware and are **not s
 ## Why
 
 The manufacturer's firmware is closed: many features and settings are missing, and nothing can
-be added. esp-monitor is open and modular, so anyone can use the device their way and contribute.
+be added. esp-monitor is open and modular: anyone can add their own screens as
+[widgets](#your-own-widgets) and share them with everyone.
 
 It contacts no unknown servers: data stays local, and only what a feature really needs is
 requested (see [Privacy](#privacy)).
 
+## Screenshots
+
+| Clock & weather | Single quote | 24 hours |
+|---|---|---|
+| ![Clock & weather](docs/images/home.png) | ![Single quote](docs/images/single-quote.png) | ![24 hours](docs/images/24-hours.png) |
+
+| Word clock | Forecast | Widget "Progress" |
+|---|---|---|
+| ![Word clock](docs/images/word-clock.png) | ![Forecast](docs/images/forecast.png) | ![Widget "Progress"](docs/images/widget-progress.png) |
+
+Web interface:
+
+<img src="docs/images/web-interface.png" alt="Web interface" width="600">
+
 ## Features
 
+- **Your own widgets:** add a screen as one folder, no other file changes ([how](#your-own-widgets))
 - Home screen with date, time, weather, sunrise and sunset
 - Weather: 5-day forecast, 24-hour chart, warnings ([Bright Sky](https://brightsky.dev) / DWD;
   Germany and neighbours)
 - Home Assistant values, stock and crypto quotes, clocks, photo album, notifications, night mode
 - Web interface with live preview, English and German
-- Own screens as self-contained [widgets](docs/writing-a-widget.md)
 
 ## Installation
 
@@ -59,6 +74,43 @@ ESP_HOST=<device-ip> pio run -t upload           # install over Wi-Fi
 
 `include/secrets.h` is compiled into your binaries and is ignored by git. Never publish it or
 binaries built with it.
+
+## Your own widgets
+
+A widget is a folder in `src/widgets/`. It registers itself and brings its own translations;
+no other file of the project changes. After building, it appears in the web interface under
+Screens, with on/off switch, duration and "Show" button.
+
+1. Copy the example widget:
+   ```bash
+   cp -r src/widgets/progress src/widgets/hello
+   mv src/widgets/hello/progress.cpp src/widgets/hello/hello.cpp
+   ```
+2. Replace the content of `hello.cpp`:
+   ```cpp
+   #include "widgets/widget.h"
+   using namespace ui;
+
+   #define TEXTS_EN(X) X(NAME, "Hello") X(DESC, "Says hello") X(HELLO, "Hello, world")
+   #define TEXTS_DE(X) X(NAME, "Hallo") X(DESC, "Sagt Hallo") X(HELLO, "Hallo, Welt")
+   WIDGET_TEXTS(TEXTS_EN)
+   WIDGET_TRANSLATION(de, TEXTS_DE)
+
+   static void draw(bool full) {
+     if (full) text(TX(HELLO), 120, 126, CENTER, L1, BG, F_T20);
+   }
+
+   REGISTER_WIDGET(.key = "hello", .defaultOn = false, .defaultSec = 10, .draw = draw);
+   ```
+3. Build and install: `pio run -t upload`.
+
+Drawing functions, fonts, colours, time and weather data, texts and memory rules:
+[docs/writing-a-widget.md](docs/writing-a-widget.md).
+
+**Add your widget to this repository:** fork, add your folder, open a pull request. It only
+touches your folder, so it never conflicts with other contributions. Before that:
+`pio run` without warnings, `python3 scripts/i18n_check.py` passes, tested on a device
+([CONTRIBUTING.md](CONTRIBUTING.md)).
 
 ## Privacy
 

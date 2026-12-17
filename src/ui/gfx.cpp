@@ -244,7 +244,10 @@ int tzOffsetMin() {
   return off;
 }
 
+const char *placeOverride = nullptr;
+
 String locationName() {
+  if (placeOverride) return placeOverride;
   if (cfg.locName[0]) return cfg.locName;
   if (wx.stationName[0]) return wx.stationName;
   return T(S_WEATHER);
