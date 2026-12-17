@@ -133,4 +133,6 @@ HTTPS certificates are verified. No telemetry, no vendor cloud.
 
 ## License
 
-[MIT](LICENSE). Third-party parts keep their licenses: [THIRD_PARTY_NOTICES.md](THIRD_PARTY_NOTICES.md).
+[MIT](LICENSE): use, copy, change and share it freely, also commercially. Keep the license text
+with its copyright notice, which names this repository. Third-party parts keep their licenses:
+[THIRD_PARTY_NOTICES.md](THIRD_PARTY_NOTICES.md).
