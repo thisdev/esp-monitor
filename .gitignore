@@ -1,0 +1,28 @@
+# build output
+.pio/
+src/web/web_index.h
+*.bin
+*.bin.gz
+*.elf
+*.map
+
+# secrets and local files: never publish
+include/secrets.h
+.env
+backup/
+
+# tools, editors, OS
+.claude/
+.vscode/
+.idea/
+__pycache__/
+*.pyc
+.venv/
+venv/
+*.swp
+*~
+.DS_Store
+Thumbs.db
+
+# release binaries (scripts/build-release.sh)
+release/
