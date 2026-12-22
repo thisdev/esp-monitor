@@ -104,7 +104,7 @@ Screens, with on/off switch, duration and "Show" button.
    ```
 3. Build and install: `pio run -t upload`.
 
-Drawing functions, fonts, colours, time and weather data, texts and memory rules:
+Drawing functions, own settings and data sources, texts and memory rules:
 [docs/writing-a-widget.md](docs/writing-a-widget.md).
 
 **Add your widget to this repository:** fork, add your folder, open a pull request. It only

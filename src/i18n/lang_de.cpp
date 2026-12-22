@@ -131,6 +131,7 @@
   X(E_MK_ID_TG, "Kennung ungültig: %s (ISIN)") \
   X(E_MK_ID_KRAKEN, "Kennung ungültig: %s (Kraken-Paar, z. B. XBTEUR)") \
   X(E_MK_FOCUS, "Einzelansicht: ungültiger Eintrag") \
+  X(E_WIDGET_VALUE, "Ungültiger Wert: %s") \
   X(E_LANG, "Unbekannte Sprache")
 // clang-format on
 

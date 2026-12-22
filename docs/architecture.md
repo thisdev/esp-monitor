@@ -30,6 +30,10 @@ optional hooks. The list has two parts:
   every screen; for widgets it also sends the translations of name and description, which the
   web page adds to its dictionaries.
 
+Widgets can declare settings (`WidgetField`). `widgets/settings.cpp` keeps their values in
+`cfg.widgetData`, `/api/meta` describes the fields and the web page builds the inputs from that. A
+widget's `loop` hook runs in the main loop while the widget is enabled or on screen.
+
 Everything else (rotation, settings, API, web interface) goes through `screenCount()`,
 `screenAt()` and `screenByKey()`. See [writing-a-widget.md](writing-a-widget.md).
 

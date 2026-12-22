@@ -83,6 +83,9 @@ this order:
 | `.available` | optional `bool f()`: false skips the widget in the rotation (no data yet) |
 | `.enter` | optional `void f()`: called before the widget is shown again (by the rotation or the "Show" button) |
 | `.cycles` | optional `bool f()`: true if it shows something new each time, so it is redrawn even when it is the only enabled screen |
+| `.loop` | optional `void f()`: called on every pass of the main loop while Wi-Fi is up and the widget is enabled or on screen, see [Data of your own](#data-of-your-own) |
+| `.changed` | optional `void f()`: its settings were changed |
+| `WIDGET_FIELDS(array)` | optional: its settings, see [Settings](#settings) |
 
 Widgets come after the built-in screens in the rotation, sorted by key. A key that is already
 taken is ignored at start-up; up to 32 screens fit (`MAX_SCREENS` in `core/config.h`).
@@ -143,12 +146,47 @@ RAM is very tight: about 26 KB are free while idle and a TLS connection needs mo
 - Constant tables go to flash with `PROGMEM` (read with `pgm_read_…`).
 - The widget's texts are already in flash.
 
-### Settings and data of your own
+### Settings
 
-A widget can't add fields to the web interface yet. Until then, use constants at the top of the
-file, or read what the existing settings provide. If your widget needs its own data source (an
-HTTP request), look at `src/sources/` and the rules in [CONTRIBUTING.md](../CONTRIBUTING.md):
-no new outgoing connection without a setting that is off by default.
+A widget declares its settings; the input fields in the web interface (section "Widgets"),
+storing them and the API come for free. Complete example: `src/widgets/mining/mining.cpp`.
+
+```cpp
+static const WidgetField FIELDS[] = {
+    {.key = "hosts", .type = FIELD_TEXT, .label = W_HOSTS, .hint = W_HOSTS_HINT, .count = 4, .size = 40},
+    {.key = "poll", .type = FIELD_NUMBER, .label = W_POLL,
+     .min = 5, .max = 3600, .def = 15, .unit = "s"},
+};
+…
+settingText(FIELDS[0], i)   // input i of a text field, "" if empty
+settingNumber(FIELDS[1])    // number, or 0/1 of a switch
+
+REGISTER_WIDGET(…, WIDGET_FIELDS(FIELDS));
+```
+
+| field | |
+|---|---|
+| `.key` | name in the settings; never change it once released |
+| `.type` | `FIELD_TEXT`, `FIELD_NUMBER` or `FIELD_SWITCH` |
+| `.label`, `.hint` | text ids (`W_…`); hint 0 = none. Label up to 47 bytes, hint up to 255 |
+| `.count`, `.size` | text: number of inputs and bytes per input, including the final 0. Empty inputs are removed, so the values have no gaps |
+| `.min`, `.max`, `.def`, `.unit` | number: range, default, unit shown in the input (`.def` also for a switch) |
+| `.example` | text: placeholder |
+| `.check` | text: `bool f(char *value)`, may tidy up the value; false rejects it |
+
+All widgets share `WIDGET_DATA` bytes (`core/config.h`); keep the sizes small.
+
+### Data of your own
+
+Fetch data in `.loop`, as `src/widgets/mining/mining.cpp` does:
+
+- Return at once if nothing is due (compare `millis()`), and make at most one request per call:
+  the clock stands still during a request. Use short timeouts, and ask less often after errors.
+- Parse from the stream with an ArduinoJson filter (`BufferedIn` in `net/bufstream.h`).
+- `draw(false)` shows the new data: count up a version when something changed.
+- No connection before the user has entered an address or switched it on, and a line in the
+  privacy table of the README (see [CONTRIBUTING.md](../CONTRIBUTING.md)).
+- HTTPS needs a trust anchor and a `TlsGuard`, see [architecture.md](architecture.md#data-sources).
 
 ## Sharing a widget
 

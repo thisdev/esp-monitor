@@ -70,6 +70,8 @@ button.danger{color:var(--err)}
 button:disabled{opacity:.45;cursor:default}
 button:focus-visible,input[type=checkbox]:focus-visible,input[type=range]:focus-visible,nav a:focus-visible{outline:2px solid var(--acc);outline-offset:2px}
 .grid{display:grid;grid-template-columns:repeat(auto-fit,minmax(210px,1fr));gap:14px}
+.wide{grid-column:1/-1}
+.multi{gap:8px}
 .row{display:flex;align-items:center;gap:10px}
 .check{display:flex;align-items:center;gap:12px;color:var(--fg);font-size:14px;margin:0;cursor:pointer}
 .mt{margin-top:14px}
@@ -83,7 +85,7 @@ button:focus-visible,input[type=checkbox]:focus-visible,input[type=range]:focus-
 .scr .show{padding:6px 12px;font-size:13px}
 .unit{position:relative}
 .unit input{padding-right:28px}
-.unit::after{content:"s";position:absolute;right:11px;top:50%;transform:translateY(-50%);color:var(--mut);font-size:13px;pointer-events:none}
+.unit::after{content:attr(data-u);position:absolute;right:11px;top:50%;transform:translateY(-50%);color:var(--mut);font-size:13px;pointer-events:none}
 .wx{display:grid;grid-template-columns:repeat(auto-fit,minmax(110px,1fr));gap:8px;margin-top:14px}
 .wxd{background:#232325;border-radius:12px;padding:10px;text-align:center}
 .wxd .ic{font-size:26px}
@@ -155,7 +157,7 @@ pre{padding:12px;overflow-x:auto;white-space:pre-wrap;word-break:break-all;margi
       <button class="primary" id="save" disabled title="Save (Ctrl+S)"><span data-t>Save</span><span class="dot"></span></button>
     </div>
     <nav>
-      <a href="#display" data-t>Display</a><a href="#weather" data-t>Weather</a><a href="#time" data-t>Time and night</a><a href="#ha" data-t>Home Assistant</a><a href="#markets" data-t>Markets</a><a href="#message" data-t>Message</a><a href="#photos" data-t>Photos</a><a href="#system" data-t>System</a>
+      <a href="#display" data-t>Display</a><a href="#weather" data-t>Weather</a><a href="#time" data-t>Time and night</a><a href="#ha" data-t>Home Assistant</a><a href="#markets" data-t>Markets</a><a href="#widgets" data-t>Widgets</a><a href="#message" data-t>Message</a><a href="#photos" data-t>Photos</a><a href="#system" data-t>System</a>
     </nav>
   </div>
 </header>
@@ -241,10 +243,12 @@ pre{padding:12px;overflow-x:auto;white-space:pre-wrap;word-break:break-all;margi
 
   <section id="ha" class="cfg">
     <h2 data-t>Home Assistant</h2>
+    <label class="check"><input type="checkbox" id="ha_en"><span data-t>Use Home Assistant</span></label>
+    <div id="haBox" class="mt">
     <div class="grid">
       <div><label for="ha_url" data-t>Address</label><input id="ha_url" maxlength="71" placeholder="http://192.168.1.10:8123"></div>
       <div><label for="ha_token" data-t>Long-lived access token</label><input type="password" id="ha_token" maxlength="255" autocomplete="new-password"></div>
-      <div><label for="ha_poll" data-t>Poll every</label><div class="unit"><input type="number" id="ha_poll" min="5" max="3600"></div></div>
+      <div><label for="ha_poll" data-t>Poll every</label><div class="unit" data-u="s"><input type="number" id="ha_poll" min="5" max="3600"></div></div>
     </div>
     <p class="hint" data-t>Create a token in Home Assistant under Profile → Security → “Long-lived access tokens”, ideally for a separate user without admin rights. The token stays on the device and is never shown here again. The device only talks to your local Home Assistant.</p>
     <div class="grid mt">
@@ -256,6 +260,7 @@ pre{padding:12px;overflow-x:auto;white-space:pre-wrap;word-break:break-all;margi
     <datalist id="haList"></datalist>
     <div class="row mt"><button id="haLoad" data-t>Load entities from Home Assistant</button><span class="hint" id="haInfo" style="margin:0"></span></div>
     <p class="hint" data-t>Up to 6 values: numbers (temperature, power …), windows and doors, switches, people, locks. Leave a tile empty to remove it.</p>
+    </div>
   </section>
 
   <section id="markets" class="cfg">
@@ -285,10 +290,15 @@ pre{padding:12px;overflow-x:auto;white-space:pre-wrap;word-break:break-all;margi
     <p class="hint" data-t>Source: Kraken (api.kraken.com, served via Cloudflare). History: 24 hours in 15-minute steps; the change is against the price 24 hours ago.</p>
 
     <div class="grid mt">
-      <div><label for="mk_poll" data-t>Poll every</label><div class="unit"><input type="number" id="mk_poll" min="60" max="3600"></div></div>
+      <div><label for="mk_poll" data-t>Poll every</label><div class="unit" data-u="s"><input type="number" id="mk_poll" min="60" max="3600"></div></div>
       <div><label for="mk_focus" data-t>Single quote screen shows</label><select id="mk_focus"></select></div>
     </div>
     <p class="hint" data-t>Outside trading hours and at weekends, stocks are polled only once an hour.</p>
+  </section>
+
+  <section id="widgets" class="cfg">
+    <h2 data-t>Widgets</h2>
+    <div id="wdBox"></div>
   </section>
 
   <section id="message">
@@ -296,7 +306,7 @@ pre{padding:12px;overflow-x:auto;white-space:pre-wrap;word-break:break-all;margi
     <label for="nText" data-t>Text</label>
     <textarea id="nText" rows="2" maxlength="200" placeholder="The laundry is done!"></textarea>
     <div class="grid mt">
-      <div><label for="nSec" data-t>Duration</label><div class="unit"><input type="number" id="nSec" value="20" min="3" max="600"></div></div>
+      <div><label for="nSec" data-t>Duration</label><div class="unit" data-u="s"><input type="number" id="nSec" value="20" min="3" max="600"></div></div>
       <div><label for="nColor" data-t>Colour</label><input type="color" id="nColor" value="#0a84ff"></div>
       <div style="align-self:end"><button class="primary" id="nSend" style="width:100%" data-t>Send</button></div>
     </div>
@@ -343,7 +353,7 @@ pre{padding:12px;overflow-x:auto;white-space:pre-wrap;word-break:break-all;margi
       <button id="reboot" data-t>Restart</button>
       <button class="danger" id="factory" data-t>Reset settings</button>
     </div>
-    <p class="hint" data-t>Connections of this firmware: the time server, the weather service, and only if set up, Home Assistant and the quote sources. No vendor cloud, no telemetry.</p>
+    <p class="hint" data-t>Connections of this firmware: the time server, the weather service, and only if set up, Home Assistant, the quote sources and the addresses set for widgets. No vendor cloud, no telemetry.</p>
   </section>
 </main></div>
 <div class="toast" id="toast" role="status" aria-live="polite"></div>
@@ -367,8 +377,9 @@ function applyI18n(){
 function setLang(code){LANG=code;L=I18N[code]||{};applyI18n()}
 // Widgets bring their own translations of name and description (/api/meta, "tr")
 function addWidgetTexts(){
-  for(const s of meta.screens)for(const [code,[n,d]] of Object.entries(s.tr||{})){
-    const D=I18N[code]=I18N[code]||{};if(n)D[s.name]=n;if(d)D[s.desc]=d}
+  const add=(tr,a,b)=>{for(const [code,[x,y]] of Object.entries(tr||{})){
+    const D=I18N[code]=I18N[code]||{};if(x)D[a]=x;if(y)D[b]=y}};
+  for(const s of meta.screens){add(s.tr,s.name,s.desc);for(const f of s.fields||[])add(f.tr,f.label,f.hint)}
   L=I18N[LANG]||{}}
 
 // ---------------------------------------------------------------- helpers
@@ -431,7 +442,7 @@ function buildScreens(){
   $("#screens").innerHTML=meta.screens.map(s=>`<div class="item scr${s.available?"":" na"}" data-k="${s.key}">
     <input type="checkbox" id="en_${s.key}" aria-label="${esc(t("{0} enabled",t(s.name)))}">
     <label for="en_${s.key}" style="margin:0;cursor:pointer"><div class="name">${esc(t(s.name))}</div><div class="desc">${esc(t(s.desc))}${s.available?"":" · "+esc(t("no data yet"))}</div></label>
-    <div class="unit"><input type="number" id="sec_${s.key}" min="3" max="3600" aria-label="${esc(t("Duration of {0}",t(s.name)))}"></div>
+    <div class="unit" data-u="s"><input type="number" id="sec_${s.key}" min="3" max="3600" aria-label="${esc(t("Duration of {0}",t(s.name)))}"></div>
     <button class="show" data-show="${s.key}">${esc(t("Show"))}</button></div>`).join("");
   for(const s of meta.screens){
     const c=prev[s.key]||(cfg.screens&&cfg.screens[s.key]?[cfg.screens[s.key].en,cfg.screens[s.key].sec]:null);
@@ -516,6 +527,30 @@ async function loadMk(){
   try{const r=await api("/api/markets");mkLive=mkItems.map((_,i)=>r[i]||null);mkRender()}catch(e){}
 }
 
+// ---------------------------------------------------------------- settings of widgets
+// Built from the fields a widget declares (/api/meta); inputs are named w_<widget>_<field>[_<index>]
+const wdList=()=>meta.screens.filter(s=>s.fields);
+function wdRender(vals){
+  const none=!wdList().length;
+  $("#widgets").hidden=none;$('nav a[href="#widgets"]').hidden=none;
+  $("#wdBox").innerHTML=wdList().map(s=>`<h3>${esc(t(s.name))}</h3><div class="grid">`+s.fields.map(f=>{
+    const id=`w_${s.key}_${f.key}`,v=vals[s.key]?.[f.key],lab=esc(t(f.label)),hint=f.hint?`<p class="hint">${esc(t(f.hint))}</p>`:"";
+    const text=(i,x,n)=>`<input id="${i}" maxlength="${f.max}" value="${esc(x)}" placeholder="${n?"":esc(f.example)}" autocomplete="off" spellcheck="false"`;
+    if(f.type=="switch")return `<div class="wide"><label class="check"><input type="checkbox" id="${id}" ${v?"checked":""}><span>${lab}</span></label>${hint}</div>`;
+    if(f.type=="number")return `<div><label for="${id}">${lab}</label><div class="unit" data-u="${esc(f.unit)}"><input type="number" id="${id}" min="${f.min}" max="${f.max}" value="${esc(v)}"></div>${hint}</div>`;
+    if(f.count<2)return `<div><label for="${id}">${lab}</label>${text(id,v)}>${hint}</div>`;
+    return `<div class="wide"><label for="${id}_0">${lab}</label><div class="grid multi">${Array.from({length:f.count},(_,i)=>text(id+"_"+i,v?.[i],i)+` aria-label="${lab} ${i+1}">`).join("")}</div>${hint}</div>`;
+  }).join("")+"</div>").join("");
+}
+function wdCollect(){
+  const out={};
+  for(const s of wdList()){const o=out[s.key]={};
+    for(const f of s.fields){const id=`#w_${s.key}_${f.key}`;
+      o[f.key]=f.type=="switch"?$(id).checked:f.type=="number"?+$(id).value:f.count<2?$(id).value.trim():
+        Array.from({length:f.count},(_,i)=>$(id+"_"+i).value.trim()).filter(Boolean)}}
+  return out;
+}
+
 // ---------------------------------------------------------------- settings
 function fill(){
   buildScreens();
@@ -533,6 +568,7 @@ function fill(){
   $("#night_brightness").value=cfg.night_brightness;$("#nightV").textContent=cfg.night_brightness;
   $("#night_clock_only").checked=cfg.night_clock_only;
   $("#wifi_ssid").value=cfg.wifi_ssid;$("#wifi_pass").value="";$("#admin_pass").value="";
+  $("#ha_en").checked=cfg.ha_en;$("#haBox").hidden=!cfg.ha_en;
   $("#ha_url").value=cfg.ha_url;$("#ha_token").value="";$("#ha_poll").value=cfg.ha_poll;
   $("#ha_title").value=cfg.ha_title;$("#ha_home").checked=cfg.ha_home;
   $("#haTiles").innerHTML=cfg.ha_tiles.map((x,i)=>`<div class="item hat"><span class="n">${i+1}</span>
@@ -541,6 +577,7 @@ function fill(){
     <span class="hv off" id="hav_${i}"></span></div>`).join("");
   mkItems=(cfg.mk||[]).map(m=>({...m}));mkLive=[];$("#mk_poll").value=cfg.mk_poll;
   mkRender();$("#mk_focus").value=String(cfg.mk_focus);
+  wdRender(cfg.widgets||{});
   document.documentElement.style.setProperty("--acc",cfg.accent);
   placeholders();haRender();
   setDirty(false);
@@ -572,14 +609,27 @@ function collect(){
   if($("#wifi_pass").value)out.wifi_pass=$("#wifi_pass").value;
   if(out.wifi_ssid===""&&cfg.wifi_ssid!=="")out.wifi_pass="";
   if($("#admin_pass").value)out.admin_pass=$("#admin_pass").value;
+  out.ha_en=$("#ha_en").checked;
   out.ha_url=$("#ha_url").value.trim();out.ha_poll=+$("#ha_poll").value;
   if($("#ha_token").value.trim())out.ha_token=$("#ha_token").value.trim();
   out.ha_title=$("#ha_title").value.trim();out.ha_home=$("#ha_home").checked;
   out.ha_tiles=cfg.ha_tiles.map((_,i)=>({entity:$("#hae_"+i).value.trim().toLowerCase(),label:$("#hal_"+i).value.trim()}));
   out.mk=mkItems.map(m=>({src:m.src,id:m.id,name:m.name.trim()||m.id}));
   out.mk_poll=+$("#mk_poll").value;out.mk_focus=+$("#mk_focus").value;
+  out.widgets=wdCollect();
   return out;
 }
+
+// Only what was changed on this page: settings changed elsewhere in the meantime (another tab, the
+// API) must not be overwritten with the values from when the page was opened.
+function changes(now,old){
+  const o={};
+  for(const k in now){const a=now[k],b=old?.[k];
+    if(a&&typeof a=="object"&&!Array.isArray(a)){const d=changes(a,b);if(Object.keys(d).length)o[k]=d}
+    else if(JSON.stringify(a)!==JSON.stringify(b))o[k]=a}
+  return o;
+}
+async function reloadCfg(){cfg=await api("/api/config");meta=await api("/api/meta");addWidgetTexts();fill()}
 
 async function save(){
   if(!dirty)return;
@@ -587,12 +637,14 @@ async function save(){
   if(body.wifi_ssid!==cfg.wifi_ssid||body.wifi_pass!==undefined){
     if(!confirm(t("Change the Wi-Fi settings? The device restarts. If the new network does not work, it falls back to the default network or the access point “esp-monitor-setup”.")))return}
   $("#save").disabled=true;
+  const send=changes(body,cfg);
+  if("lat" in send||"lon" in send){send.lat=body.lat;send.lon=body.lon}  // only valid together
   try{
-    const r=await api("/api/config",{method:"POST",headers:{"Content-Type":"application/json"},body:JSON.stringify(body)});
+    const r=await api("/api/config",{method:"POST",headers:{"Content-Type":"application/json"},body:JSON.stringify(send)});
     if(body.admin_pass){toast(t("Saved. The device restarts; then sign in with the new password."));setTimeout(()=>location.reload(),8000)}
     else if(r.reboot){toast(t("Saved, the device restarts …"));waitOnline()}
     else toast(t("Saved"));
-    cfg=await api("/api/config");meta=await api("/api/meta");addWidgetTexts();fill();
+    await reloadCfg();
     setTimeout(loadWeather,4000);setTimeout(loadHa,2500);setTimeout(loadMk,4000);setTimeout(shot,1200);
   }catch(e){toast(e.message,1);$("#save").disabled=false}
 }
@@ -698,6 +750,7 @@ const preview=v=>{clearTimeout(bT);bT=setTimeout(()=>fetch("/api/brightness?valu
 $("#brightness").oninput=e=>{$("#brightnessV").textContent=e.target.value;preview(e.target.value)};
 $("#night_brightness").oninput=e=>{$("#nightV").textContent=e.target.value;preview(e.target.value)};
 $("#accent").oninput=e=>document.documentElement.style.setProperty("--acc",e.target.value);
+$("#ha_en").onchange=e=>$("#haBox").hidden=!e.target.checked;
 $("#lang").onchange=e=>{setLang(e.target.value);rerender()};
 document.addEventListener("input",e=>{if(e.target.closest(".cfg"))setDirty(true)});
 document.addEventListener("keydown",e=>{if((e.ctrlKey||e.metaKey)&&e.key=="s"){e.preventDefault();save()}});
@@ -720,6 +773,7 @@ $("#fwUpload").onclick=()=>{
 };
 // re-render everything built by the script after a language change, keeping unsaved input
 function rerender(){
+  wdRender(wdCollect());
   buildScreens();mkRender();haRender();wxRender();loadStatus();placeholders();
   const tz=$("#tz"),v=tz.value;[...tz.options].forEach(o=>{const z=TZ.find(x=>x[0]==o.value);if(z)o.textContent=t(z[2])});tz.value=v;
 }
@@ -738,6 +792,8 @@ function spy(){
 }
 scroller.addEventListener("scroll",()=>{if(!spyQueued){spyQueued=true;requestAnimationFrame(spy)}},{passive:true});
 spy();
+// back on this tab: show the current settings, unless there is unsaved input
+document.addEventListener("visibilitychange",()=>{if(!document.hidden&&!dirty&&cfg.lang)reloadCfg().catch(()=>{})});
 window.addEventListener("beforeunload",e=>{if(dirty){e.preventDefault();e.returnValue=""}});
 
 (async()=>{

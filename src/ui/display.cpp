@@ -121,12 +121,25 @@ void displayRefresh() {
 
 ScreenId displayCurrent() { return current; }
 
+bool displayUses(ScreenId id) {
+  if (id == current) return true;
+  return cfg.screens[id].en && !(cfg.nightClockOnly && displayIsNight());
+}
+
 static ScreenId nextScreen() {
   for (int i = 1; i <= screenCount(); i++) {
     ScreenId id = (ScreenId)((current + i) % screenCount());
     if (cfg.screens[id].en && available(id)) return id;
   }
   return SCR_HOME;
+}
+
+void displaySettingsChanged() {
+  bool nightClock = cfg.nightClockOnly && displayIsNight();
+  if (notifyUntil || nightClock || (cfg.screens[current].en && available(current))) return displayRefresh();
+  ScreenId nx = nextScreen();
+  if (screenAt(nx).enter) screenAt(nx).enter();
+  switchTo(nx);
 }
 
 void displayNotify(const String &text, uint16_t seconds, uint32_t color) {

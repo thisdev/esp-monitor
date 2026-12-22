@@ -14,6 +14,8 @@ struct ScreenCfg {
   uint16_t sec;
 };
 
+#define WIDGET_DATA 320  // bytes for the settings of all widgets together (widgets/settings.cpp)
+
 #define HA_TILES 6
 
 struct HaTile {
@@ -57,6 +59,7 @@ struct Config {
   bool nightClockOnly;
 
   // Home Assistant (local network only, http://)
+  bool haEn;  // off: no connection, no values, screen skipped
   char haUrl[72];
   char haToken[256];
   uint16_t haPollSec;
@@ -68,6 +71,9 @@ struct Config {
   MkInst mk[MK_MAX];
   uint16_t mkPollSec;
   int8_t mkFocus;  // single view: index, or -1 = all in turn
+
+  // Widgets: values of the fields they declare (WidgetField in screens/screens.h)
+  uint8_t widgetData[WIDGET_DATA];
 
   // System (empty = values from include/secrets.h)
   char wifiSsid[33];
@@ -86,5 +92,5 @@ void configToJson(JsonDocument &doc);
 bool configFromJson(JsonVariantConst in, String &err, bool &needsReboot);
 
 const char *adminPassword();
-bool haConfigured();  // address, token and at least one entity
+bool haConfigured();  // switched on, with address, token and at least one entity
 bool mkConfigured();  // at least one quote

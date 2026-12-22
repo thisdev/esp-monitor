@@ -29,6 +29,7 @@
 #include "i18n/i18n.h"
 #include "screens/screens.h"
 #include "ui/gfx.h"
+#include "widgets/settings.h"
 
 // ---------------------------------------------------------------- texts
 #define WIDGET_TEXT_ID_(id, text) W_##id,
@@ -57,7 +58,9 @@
 
 // ---------------------------------------------------------------- registration
 // Fields as in struct Screen (screens/screens.h), named and in this order:
-//   .key, .defaultOn, .defaultSec, .draw, and optionally .available, .enter, .cycles
+//   .key, .defaultOn, .defaultSec, .draw, and optionally .available, .enter, .cycles,
+//   .loop, .changed, WIDGET_FIELDS(array)
+#define WIDGET_FIELDS(ARRAY) .fields = ARRAY, .fieldCount = sizeof(ARRAY) / sizeof(ARRAY[0])
 #define REGISTER_WIDGET(...)                                                                 \
   static_assert(W_NAME == 0 && W_DESC == 1, "the widget texts must start with NAME and DESC"); \
   static const Screen widget_ = {__VA_ARGS__, .texts = &widgetLangs_};                        \

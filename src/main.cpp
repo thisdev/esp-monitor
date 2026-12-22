@@ -1,7 +1,8 @@
 // esp-monitor: open firmware for the GeekMagic SmallTV-Ultra (ESP8266, 240×240 ST7789)
 //
 // Outgoing connections: NTP, the weather provider (DWD via Bright Sky) and, only if configured,
-// Home Assistant in the local network and the quote sources. No vendor cloud, no telemetry.
+// Home Assistant in the local network, the quote sources and widgets with a data source of their
+// own. No vendor cloud, no telemetry.
 //
 // Important: keep the HTTP updater at /update working in every build. The device has no
 // USB-serial chip, so a firmware without it can only be recovered by opening the case.
@@ -175,6 +176,11 @@ void loop() {
   }
 
   if (synced) mkLoop();
+
+  if (WiFi.status() == WL_CONNECTED) {
+    for (ScreenId i = SCR_BUILTIN_COUNT; i < screenCount(); i++)
+      if (screenAt(i).loop && displayUses(i)) screenAt(i).loop();
+  }
 
   displayLoop();
 }

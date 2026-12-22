@@ -151,5 +151,6 @@
   X(E_MK_ID_TG, "Invalid ID: %s (ISIN)") \
   X(E_MK_ID_KRAKEN, "Invalid ID: %s (Kraken pair, e.g. XBTEUR)") \
   X(E_MK_FOCUS, "Single view: invalid entry") \
+  X(E_WIDGET_VALUE, "Invalid value: %s") \
   X(E_LANG, "Unknown language")
 // clang-format on

@@ -84,8 +84,9 @@ curl -u admin:PASSWORD -X POST http://esp-monitor.local/api/config \
 | `night_en`, `night_start`, `night_end`, `night_brightness`, `night_clock_only` | night mode, times as `HH:MM` |
 | `wifi_ssid`, `wifi_pass` | Wi-Fi (the device restarts) |
 | `admin_pass` | at least 8 characters, empty = default from build time (restarts) |
-| `ha_url`, `ha_token`, `ha_poll`, `ha_title`, `ha_home`, `ha_tiles` | Home Assistant; tiles `[{"entity":"sensor.x","label":""}]`, up to 6 |
+| `ha_en`, `ha_url`, `ha_token`, `ha_poll`, `ha_title`, `ha_home`, `ha_tiles` | Home Assistant: on/off, access; tiles `[{"entity":"sensor.x","label":""}]`, up to 6 |
 | `mk`, `mk_poll`, `mk_focus` | quotes `[{"src":"ls|tg|kraken","id":"…","name":"…"}]`, up to 6; poll 60–3600 s; single-quote index or -1 |
+| `widgets` | settings of widgets, fields as listed in `GET /api/meta`, e.g. `{"mining":{"miners":["192.168.1.50"],"poll":15}}` |
 
 The response is `{"ok":true,"reboot":false}`; with `reboot: true` the device restarts.
 

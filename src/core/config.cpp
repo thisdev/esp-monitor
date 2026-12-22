@@ -7,6 +7,7 @@
 #include "i18n/i18n.h"
 #include "screens/screens.h"
 #include "core/build_secrets.h"
+#include "widgets/settings.h"
 
 static_assert(SCR_BUILTIN_COUNT <= MAX_SCREENS, "raise MAX_SCREENS in config.h");
 
@@ -42,6 +43,7 @@ void configDefaults() {
   cfg.haPollSec = 30;
   cfg.mkPollSec = 300;
   cfg.mkFocus = -1;
+  widgetDefaults();
 }
 
 bool mkConfigured() {
@@ -53,7 +55,7 @@ bool mkConfigured() {
 const char *adminPassword() { return cfg.adminPass[0] ? cfg.adminPass : OTA_PASS; }
 
 bool haConfigured() {
-  if (!cfg.haUrl[0] || !cfg.haToken[0]) return false;
+  if (!cfg.haEn || !cfg.haUrl[0] || !cfg.haToken[0]) return false;
   for (const HaTile &t : cfg.haTiles)
     if (t.entity[0]) return true;
   return false;
@@ -75,6 +77,8 @@ bool configLoad() {
     if (!deserializeJson(doc, json)) {
       // Settings saved before 0.5.0 come from the German-only firmware: keep that language
       if (doc["lang"].isNull()) doc["lang"] = "de";
+      // Saved before the Home Assistant switch existed: on if it was set up
+      if (doc["ha_en"].isNull()) doc["ha_en"] = (doc["ha_token"] | "")[0] != 0;
       String err;
       bool reboot;
       ok = configFromJson(doc.as<JsonVariantConst>(), err, reboot);
@@ -160,6 +164,7 @@ void configToJson(JsonDocument &doc) {
   doc["wifi_ssid"] = cfg.wifiSsid;
   doc["wifi_pass_set"] = cfg.wifiPass[0] != 0;
   doc["admin_pass_set"] = cfg.adminPass[0] != 0;
+  doc["ha_en"] = cfg.haEn;
   doc["ha_url"] = cfg.haUrl;
   doc["ha_token_set"] = cfg.haToken[0] != 0;  // the token itself never leaves the device
   doc["ha_poll"] = cfg.haPollSec;
@@ -181,6 +186,7 @@ void configToJson(JsonDocument &doc) {
     o["id"] = m.id;
     o["name"] = m.name;
   }
+  widgetsToJson(doc["widgets"].to<JsonObject>());
 }
 
 static String fmt(Str s, const char *arg) {
@@ -283,6 +289,7 @@ bool configFromJson(JsonVariantConst in, String &err, bool &needsReboot) {
   if (cfg.adminPass[0] && strlen(cfg.adminPass) < 8) return fail(T(S_E_ADMIN_PASS));
 
   // Home Assistant
+  if (!in["ha_en"].isNull()) cfg.haEn = in["ha_en"].as<bool>();
   COPY("ha_url", haUrl);
   {
     size_t n = strlen(cfg.haUrl);
@@ -346,6 +353,8 @@ bool configFromJson(JsonVariantConst in, String &err, bool &needsReboot) {
     cfg.mkFocus = v;
   }
 #undef COPY
+
+  if (!widgetsFromJson(in["widgets"], err)) return fail(err);
 
   // Wi-Fi and the updater password take effect after a restart
   if (strcmp(old.wifiSsid, cfg.wifiSsid) || strcmp(old.wifiPass, cfg.wifiPass) || strcmp(old.adminPass, cfg.adminPass))

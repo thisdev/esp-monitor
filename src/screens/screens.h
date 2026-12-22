@@ -31,6 +31,22 @@ enum : uint8_t {
   SCR_BUILTIN_COUNT
 };
 
+// One setting of a widget: shown in the web interface, stored with the other settings.
+enum FieldType : uint8_t { FIELD_TEXT, FIELD_NUMBER, FIELD_SWITCH };
+struct WidgetField {
+  const char *key;      // name in the settings, never change it once released
+  FieldType type;
+  uint8_t label;        // text id (W_…)
+  uint8_t hint;         // text id of a longer explanation, 0 = none
+  uint8_t count;        // text: number of inputs, e.g. a list of addresses (0 = one)
+  uint8_t size;         // text: buffer size of one input, including the final 0
+  int16_t min, max;     // number: allowed range
+  int16_t def;          // number, switch: default value (texts start empty)
+  const char *unit;     // number: shown in the input, optional
+  const char *example;  // text: placeholder, optional
+  bool (*check)(char *value);  // text: optional, may tidy up the value; false = invalid
+};
+
 struct Screen {
   const char *key;   // id in settings and API, e.g. "home". Never change it once released.
   const char *name;  // English name for the web interface (translated there)
@@ -42,7 +58,13 @@ struct Screen {
   void (*enter)();      // optional: called before the screen is shown again (rotation or "Show")
   bool (*cycles)();     // optional: true = shows another item each time, so redraw it even
                         // when it is the only enabled screen
-  WidgetLang *const *texts;  // widgets only: their translations (set by REGISTER_WIDGET)
+  // Widgets only
+  void (*loop)();     // optional: called from the main loop while Wi-Fi is up and the widget is in
+                      // use (enabled or on screen); fetch data here
+  void (*changed)();  // optional: its settings were changed
+  const WidgetField *fields;  // optional: its settings
+  uint8_t fieldCount;
+  WidgetLang *const *texts;  // their translations (set by REGISTER_WIDGET)
 };
 
 uint8_t screenCount();                // built-in screens + widgets

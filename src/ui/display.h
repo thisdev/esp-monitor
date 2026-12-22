@@ -13,7 +13,9 @@ void displayLoop();
 
 void displayShow(ScreenId id);  // show now; stays for its configured time
 void displayRefresh();          // redraw the current screen (e.g. new weather data)
+void displaySettingsChanged();  // redraw, or move on if the current screen was switched off
 ScreenId displayCurrent();
+bool displayUses(ScreenId id);  // on screen now, or part of the rotation (not while only the night clock shows)
 
 void displayNotify(const String &text, uint16_t seconds, uint32_t rgb);
 
