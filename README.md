@@ -34,6 +34,10 @@ requested (see [Privacy](#privacy)).
 |---|---|---|
 | ![Word clock](docs/images/word-clock.png) | ![Forecast](docs/images/forecast.png) | ![Widget "Progress"](docs/images/widget-progress.png) |
 
+| [Mining watcher](#mining-watcher): one miner | several miners |
+|---|---|
+| ![One miner](docs/images/widget-mining.png) | ![Several miners](docs/images/widget-mining-overview.png) |
+
 Web interface:
 
 <img src="docs/images/web-interface.png" alt="Web interface" width="600">
@@ -44,6 +48,7 @@ Web interface:
 - Home screen with date, time, weather, sunrise and sunset
 - Weather: 5-day forecast, 24-hour chart, warnings ([Bright Sky](https://brightsky.dev) / DWD;
   Germany and neighbours)
+- [Mining watcher](#mining-watcher): live values of your Bitaxe, NerdAxe and other AxeOS miners
 - Home Assistant values, stock and crypto quotes, clocks, photo album, notifications, night mode
 - Web interface with live preview, English and German
 
@@ -74,6 +79,25 @@ ESP_HOST=<device-ip> pio run -t upload           # install over Wi-Fi
 
 `include/secrets.h` is compiled into your binaries and is ignored by git. Never publish it or
 binaries built with it.
+
+## Mining watcher
+
+A widget for up to six miners with AxeOS or a firmware with the same API (Bitaxe, NerdAxe …). It
+reads them directly in your network, without a cloud or an account.
+
+- **Ring:** the hashrate of the last hour, one spoke per minute, at the place of the minute hand of
+  a clock. White is now. The dark spokes behind are the expected hashrate; orange means below 80 %.
+  The history is recorded by the clock and starts empty after a restart.
+- **Light:** runs around the ring when the miner has new accepted shares.
+- **Values:** hashrate, efficiency, shares, best difficulty (all-time and session), chip and voltage
+  regulator temperature.
+- **Colours:** the chip temperature turns orange 5° and red 15° above the target of the fan control
+  (red at 70° at the latest). Shares turn orange if the pool rejects more than 2 %. After a block
+  find the ring is gold.
+- **Several miners:** an overview with the total, then each miner in turn.
+
+Setup: web interface → Widgets → enter the IP addresses, then switch on "Mining watcher" under
+Display. It is off by default and connects to nothing until an address is entered.
 
 ## Your own widgets
 
@@ -121,6 +145,7 @@ The device connects only to:
 | NTP (default `ptbtime1.ptb.de`) | always | time request |
 | `api.brightsky.dev` | location set | coordinates, time zone |
 | Home Assistant (your network) | if configured | your token |
+| Miners (your network, widget "Mining watcher") | if configured | nothing |
 | `www.ls-tc.de`, `www.tradegatebsx.com`, `api.kraken.com` | quotes added | instrument ID |
 
 HTTPS certificates are verified. No telemetry, no vendor cloud.
