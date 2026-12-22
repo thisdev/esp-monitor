@@ -5,7 +5,7 @@
 #include <Arduino.h>
 #include <ArduinoJson.h>
 
-#define FW_VERSION "0.5.0"
+#define FW_VERSION "0.5.1"
 
 #define MAX_SCREENS 32  // built-in screens + widgets (screens/registry.cpp, src/widgets/)
 
