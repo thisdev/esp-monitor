@@ -759,8 +759,11 @@ $("#wxRefresh").onclick=async()=>{try{await api("/api/weather/refresh",{method:"
 $("#reboot").onclick=async()=>{if(!confirm(t("Restart the device?")))return;try{await api("/api/reboot",{method:"POST"});toast(t("Restarting …"));waitOnline()}catch(e){toast(e.message,1)}};
 $("#factory").onclick=async()=>{if(!confirm(t("Reset all settings to their defaults? Photos are kept.")))return;
   try{await api("/api/factory",{method:"POST"});toast(t("Reset, restarting …"));waitOnline()}catch(e){toast(e.message,1)}};
-$("#fwUpload").onclick=()=>{
+$("#fwUpload").onclick=async()=>{
   const f=$("#fw").files[0];if(!f)return toast(t("Please choose a .bin file"),1);
+  // Files of this project name their board. Others (stock firmware, .gz) have no mark: the device decides.
+  const m=new TextDecoder("latin1").decode(await f.arrayBuffer()).match(/esp-monitor:board=([a-z0-9-]+)/);
+  if(m&&status.board&&m[1]!=status.board)return toast(t("This firmware is for another device: {0}",m[1]),1);
   if(!confirm(t("Install the firmware “{0}” ({1} KB)?",f.name,Math.round(f.size/1024))))return;
   const fd=new FormData();fd.append("firmware",f,f.name);
   const x=new XMLHttpRequest();$("#fwBarBox").style.display="block";$("#fwUpload").disabled=true;

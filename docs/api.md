@@ -4,7 +4,7 @@ All endpoints use HTTP basic auth with the user `admin` and the admin password (
 password is set). Responses are JSON; errors are `{"ok": false, "error": "…"}` with a 4xx/5xx
 status, the message in the device language.
 
-Examples use `esp-monitor.local`; replace `PASSWORD`.
+Examples use `esp-monitor.local` (Waveshare board: `esp-monitor-amoled.local`); replace `PASSWORD`.
 
 ## Notifications
 
@@ -51,7 +51,7 @@ rest_command:
 
 | Endpoint | |
 |---|---|
-| `GET /api/status` | firmware, Wi-Fi, uptime, free heap, current screen, data source state, crash info |
+| `GET /api/status` | firmware, board, Wi-Fi, uptime, free heap, current screen, data source state, crash info |
 | `GET /api/meta` | languages and screens this firmware offers, whether a password is set |
 | `GET /api/weather` | current weather, days, hours, warnings |
 | `GET /api/ha/values` | current Home Assistant tile values |

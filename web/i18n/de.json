@@ -95,6 +95,7 @@
   "loading …": "lädt …",
   "Long-lived access token": "Langlebiges Zugriffstoken",
   "Markets": "Kurse",
+  "This firmware is for another device: {0}": "Diese Firmware ist für ein anderes Gerät: {0}",
   "Widgets": "Widgets",
   "Use Home Assistant": "Home Assistant verwenden",
   "Message": "Nachricht",

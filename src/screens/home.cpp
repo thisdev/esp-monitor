@@ -417,7 +417,7 @@ static void compose(int ya, int yb) {
     sc.setStrip(y);
     renderStrip(sc);
     gfx = &lcd;
-    sc.pushSprite(0, y);
+    lcd.pushImage(0, y, 240, sc.rows(), sc.pixels());
     yield();
   }
   gfx = &lcd;

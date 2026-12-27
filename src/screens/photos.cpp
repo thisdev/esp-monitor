@@ -60,10 +60,10 @@ void photoDraw(bool full) {
       f.close();
       return;
     }
-    tft.setSwapBytes(false);
+    lcd.setSwapBytes(false);
     for (int y = 0; y < 240; y += LINES) {
       if (f.read((uint8_t *)buf, 240 * LINES * 2) != 240 * LINES * 2) break;
-      tft.pushImage(0, y, 240, LINES, buf);
+      lcd.pushImage(0, y, 240, LINES, buf);
       yield();
     }
     free(buf);

@@ -13,6 +13,24 @@
 #pragma once
 #include <TFT_eSPI.h>
 
+// What the shared code draws on (ui::lcd): the display, or for boards with FRAME_BUFFER=1 a picture
+// in memory that the board brings to its display (boards/board.h).
+#if FRAME_BUFFER
+class Display : public TFT_eSprite {
+ public:
+  Display() : TFT_eSprite(base()) {}
+
+ private:
+  // The library wants a display behind a sprite. It is never started or drawn on.
+  static TFT_eSPI *base() {
+    static TFT_eSPI none;
+    return &none;
+  }
+};
+#else
+typedef TFT_eSPI Display;
+#endif
+
 class StripCanvas : public TFT_eSprite {
  public:
   explicit StripCanvas(TFT_eSPI *parent) : TFT_eSprite(parent) {}

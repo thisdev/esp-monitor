@@ -8,13 +8,14 @@
 #include <ESP8266WebServer.h>
 #include <ESP8266WiFi.h>
 #include <LittleFS.h>
-#include <umm_malloc/umm_heap_select.h>
 #include <time.h>
 
 #include <memory>
 
+#include "boards/board.h"
 #include "core/config.h"
 #include "i18n/i18n.h"
+#include "platform/platform.h"
 #include "screens/screens.h"
 #include "sources/ha.h"
 #include "sources/markets.h"
@@ -247,6 +248,7 @@ static void handleStatus() {
 
   doc["m"] = "esp-monitor";
   doc["fw"] = FW_VERSION;
+  doc["board"] = board::ID;
   doc["free_sketch"] = ESP.getFreeSketchSpace();
   doc["safe_mode"] = safeMode;
   doc["ap_mode"] = apMode;
@@ -254,42 +256,10 @@ static void handleStatus() {
   doc["ssid"] = apMode ? String() : WiFi.SSID();
   doc["rssi"] = apMode ? 0 : WiFi.RSSI();
   doc["uptime"] = millis() / 1000;
-  doc["heap"] = ESP.getFreeHeap();
-  doc["heap_frag"] = ESP.getHeapFragmentation();
   doc["home_ms"] = homeRenderMs();
   doc["tls_stack"] = tlsStackMax;
   doc["tls_ms"] = tlsSlowestMs;  // longest TLS handshake + request since start
-#ifdef MMU_IRAM_HEAP
-  {
-    HeapSelectIram iram;
-    doc["heap_iram"] = ESP.getFreeHeap();
-  }
-#endif
-  doc["reset_reason"] = ESP.getResetReason();
-  rst_info *ri = ESP.getResetInfoPtr();
-  if (ri->reason == REASON_EXCEPTION_RST || ri->reason == REASON_SOFT_WDT_RST ||
-      ri->reason == REASON_WDT_RST) {
-    JsonObject e = doc["crash"].to<JsonObject>();
-    char h[12];
-    e["cause"] = ri->exccause;
-    snprintf(h, sizeof(h), "0x%08x", ri->epc1);
-    e["epc1"] = h;
-    snprintf(h, sizeof(h), "0x%08x", ri->excvaddr);
-    e["excvaddr"] = h;
-    snprintf(h, sizeof(h), "0x%08x", ri->depc);
-    e["depc"] = h;
-    uint32_t hdr[2];
-    ESP.rtcUserMemoryRead(2, hdr, sizeof(hdr));
-    if (hdr[0] == 0x43525348 && hdr[1] <= 48) {
-      uint32_t buf[48];
-      ESP.rtcUserMemoryRead(4, buf, hdr[1] * 4);
-      JsonArray st = e["stack"].to<JsonArray>();
-      for (uint32_t i = 0; i < hdr[1]; i++) {
-        snprintf(h, sizeof(h), "0x%08x", buf[i]);
-        st.add(h);
-      }
-    }
-  }
+  platform::addStatus(doc);
   doc["synced"] = t > 1700000000;
   strftime(buf, sizeof(buf), "%Y-%m-%d %H:%M:%S", &lt);
   doc["time"] = buf;
@@ -539,6 +509,7 @@ static String sanitizeName(const String &in) {
 }
 
 static File uploadFile;
+static String uploadPath;
 static String uploadError;
 static bool uploadAuthed = false;
 
@@ -553,26 +524,21 @@ static void handlePhotoUpload() {
       return;
     }
     if (!LittleFS.exists("/photos")) LittleFS.mkdir("/photos");
-    String path = "/photos/" + sanitizeName(up.filename);
-    uploadFile = LittleFS.open(path, "w");
+    uploadPath = "/photos/" + sanitizeName(up.filename);
+    uploadFile = LittleFS.open(uploadPath, "w");
     if (!uploadFile) uploadError = T(S_E_CREATE_FILE);
   } else if (up.status == UPLOAD_FILE_WRITE) {
     if (uploadFile && uploadFile.write(up.buf, up.currentSize) != up.currentSize) {
       uploadError = T(S_E_STORAGE_FULL);
-      String name = uploadFile.fullName();
-      if (!name.startsWith("/")) name = "/" + name;
       uploadFile.close();
-      LittleFS.remove(name);
+      LittleFS.remove(uploadPath);
     }
   } else if (up.status == UPLOAD_FILE_END || up.status == UPLOAD_FILE_ABORTED) {
     if (!uploadFile) return;
-    String name = uploadFile.fullName();
-    if (!name.startsWith("/")) name = "/" + name;
-    size_t size = uploadFile.size();
     uploadFile.close();
     if (up.status == UPLOAD_FILE_ABORTED) uploadError = T(S_E_UPLOAD_ABORTED);
-    else if (size != PHOTO_BYTES) uploadError = T(S_E_PHOTO_FORMAT);
-    if (uploadError.length()) LittleFS.remove(name);
+    else if (up.totalSize != PHOTO_BYTES) uploadError = T(S_E_PHOTO_FORMAT);
+    if (uploadError.length()) LittleFS.remove(uploadPath);
   }
 }
 

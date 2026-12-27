@@ -1,5 +1,6 @@
 #include "ui/display.h"
 
+#include "boards/board.h"
 #include "core/config.h"
 #include "ui/gfx.h"
 
@@ -16,7 +17,7 @@ static uint8_t previewLevel = 0;
 
 static void setBacklight(uint8_t level) {
   blCurrent = level;
-  analogWrite(PIN_BACKLIGHT, 255 - level);  // active low
+  board::backlight(level);
 }
 
 static void fade(uint8_t to, uint16_t ms) {
@@ -83,6 +84,7 @@ static void notifyDraw(bool full) {
 static void drawScreen(bool full) {
   screenAt(current).draw(full);
   releaseFont();
+  board::show();
 }
 
 static bool available(ScreenId id) { return !screenAt(id).available || screenAt(id).available(); }
@@ -152,11 +154,20 @@ void displayNotify(const String &text, uint16_t seconds, uint32_t color) {
   tft.fillScreen(BG);
   notifyDraw(true);
   releaseFont();
+  board::show();
   fade(target, 150);
 }
 
 void displayLoop() {
   readTime();
+
+  if (board::tapped()) {  // closes a notification, else shows the next screen
+    ScreenId nx = notifyUntil ? current : nextScreen();
+    if (!notifyUntil && screenAt(nx).enter) screenAt(nx).enter();
+    notifyUntil = 0;
+    switchTo(nx, false);
+    return;
+  }
 
   if (notifyUntil) {
     if ((int32_t)(millis() - notifyUntil) >= 0) {
@@ -164,6 +175,7 @@ void displayLoop() {
       switchTo(current);
     } else if (now.tm_sec != prevSec) {
       notifyDraw(false);
+      board::show();
       prevSec = now.tm_sec;
     }
     return;
@@ -208,18 +220,13 @@ void displayMessage(const char *title, const char *line1, const char *line2) {
   if (line1) text(fit(line1, 216, F_T16), 120, 132, CENTER, L1, BG, F_T16);
   if (line2) text(fit(line2, 216, F_T13), 120, 156, CENTER, L2, BG, F_T13);
   releaseFont();
+  board::show();
   if (!blCurrent) setBacklight(cfg.brightness ? cfg.brightness : 120);
 }
 
 void displayInit() {
-  pinMode(PIN_BACKLIGHT, OUTPUT);
-  analogWriteRange(255);
-  analogWriteFreq(1000);
-  setBacklight(0);
-  lcd.init();
-  lcd.setRotation(0);
+  board::begin();
   initColors();
-  lcd.fillScreen(BG);
 }
 
 // ---------------------------------------------------------------- screenshot

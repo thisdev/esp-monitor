@@ -1,5 +1,6 @@
 #!/usr/bin/env bash
-# Uploads a firmware to the SmallTV-Ultra over HTTP (the device has no USB-serial chip).
+# Uploads a firmware over Wi-Fi: every install on the SmallTV-Ultra (it has no USB-serial chip),
+# updates on the other boards.
 #   ./scripts/ota-upload.sh [firmware.bin]
 # Environment:
 #   ESP_HOST  device address (default: esp-monitor.local; the stock firmware has no mDNS,
@@ -31,6 +32,13 @@ STATUS=$(curl -s -m 5 ${AUTH[@]+"${AUTH[@]}"} "http://$HOST/api/status" || true)
 if [[ "$STATUS" == *'"m":"esp-monitor'* ]]; then
   field() { python3 -c 'import json,sys;print(json.loads(sys.argv[1]).get(sys.argv[2],""))' "$STATUS" "$1"; }
   echo "Device runs $(field m) $(field fw)"
+  # Which board the file is for (see src/boards/board.h). The installer has no mark.
+  FOR=$(LC_ALL=C grep -aoE 'esp-monitor:board=[a-z0-9-]+' "$BIN" | head -1 | cut -d= -f2 || true)
+  BOARD=$(field board)
+  BOARD=${BOARD:-smalltv-ultra}   # up to 0.5.1 there was only this one
+  if [[ -n "$FOR" && "$FOR" != "$BOARD" ]]; then
+    echo "This firmware is for $FOR, but the device at $HOST is a $BOARD."; exit 1
+  fi
   FREE=$(field free_sketch)
   (( SIZE <= FREE )) || { echo "Too large: $SIZE > free space $FREE"; exit 1; }
 else

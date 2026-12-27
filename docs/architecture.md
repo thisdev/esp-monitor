@@ -3,7 +3,9 @@
 ```
 src/
   main.cpp          start-up, Wi-Fi, scheduling of data fetches, safe mode
-  core/             settings (config.*), build-time defaults, a patched core file (stack_thunk.cpp)
+  core/             settings (config.*), build-time defaults
+  boards/           one folder per device: display, backlight, touch (board.h = the interface)
+  platform/         what differs between ESP8266 and ESP32 (platform.h), compatibility headers
   i18n/             translations of the display texts (strings.h = English master list)
   net/              TLS trust anchors, a buffered stream for fast JSON parsing
   sources/          data providers: weather, Home Assistant, markets, photos, sun times
@@ -16,6 +18,17 @@ web/                web interface (index.html) and its translations (i18n/*.json
 include/fonts/      generated font data (tools/mkfonts.py)
 scripts/            build helpers, OTA upload, translation check, release check
 ```
+
+## Boards and chips
+
+The build picks one folder from `boards/` and one from `platform/` (`build_src_filter` in
+`platformio.ini`); everything else is shared. All screens draw a 240×240 picture through `ui::lcd`.
+On the SmallTV-Ultra that is the display itself. Boards with `FRAME_BUFFER=1` get the picture in memory
+and bring it to their display in `board::show()`, which the screen manager calls after every drawing.
+
+The shared code uses the names of the ESP8266 Arduino core. On the ESP32, `platform/esp32/compat/`
+provides them on top of its own libraries, so screens and widgets need no `#ifdef`. How to add a
+device: [porting.md](porting.md).
 
 ## Screens and widgets
 

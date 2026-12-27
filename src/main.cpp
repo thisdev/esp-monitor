@@ -1,10 +1,10 @@
-// esp-monitor: open firmware for the GeekMagic SmallTV-Ultra (ESP8266, 240×240 ST7789)
+// esp-monitor: open firmware for small desk displays (supported devices: docs/devices.md)
 //
 // Outgoing connections: NTP, the weather provider (DWD via Bright Sky) and, only if configured,
 // Home Assistant in the local network, the quote sources and widgets with a data source of their
 // own. No vendor cloud, no telemetry.
 //
-// Important: keep the HTTP updater at /update working in every build. The device has no
+// Important: keep the HTTP updater at /update working in every build. The SmallTV-Ultra has no
 // USB-serial chip, so a firmware without it can only be recovered by opening the case.
 
 #include <Arduino.h>
@@ -13,9 +13,11 @@
 #include <LittleFS.h>
 #include <time.h>
 
+#include "boards/board.h"
 #include "core/build_secrets.h"
 #include "core/config.h"
 #include "i18n/i18n.h"
+#include "platform/platform.h"
 #include "sources/ha.h"
 #include "sources/markets.h"
 #include "sources/photos.h"
@@ -23,52 +25,12 @@
 #include "ui/display.h"
 #include "web/web.h"
 
-static const char *HOSTNAME = "esp-monitor";
 static const char *FALLBACK_AP = "esp-monitor-setup";
 
+// Safe mode: after 3 crashes within 30 s only Wi-Fi, the web interface and the updater start, so an
+// update over Wi-Fi is always possible.
 bool safeMode = false;
 bool apMode = false;
-
-// ---------------------------------------------------------------- safe mode
-// Counts quick restarts in RTC memory. After 3 crashes within 30 s only Wi-Fi, the web
-// interface and the updater start, so an OTA update is always possible.
-struct RtcBoot {
-  uint32_t magic;
-  uint32_t count;
-};
-static const uint32_t RTC_MAGIC = 0x45534D42;
-static bool bootCounterCleared = false;
-
-static void checkSafeMode() {
-  RtcBoot b;
-  ESP.rtcUserMemoryRead(0, (uint32_t *)&b, sizeof(b));
-  if (b.magic != RTC_MAGIC) b = {RTC_MAGIC, 0};
-  rst_info *ri = ESP.getResetInfoPtr();
-  bool crash = ri->reason == REASON_EXCEPTION_RST || ri->reason == REASON_SOFT_WDT_RST || ri->reason == REASON_WDT_RST;
-  b.count = crash ? b.count + 1 : 0;
-  safeMode = b.count >= 3;
-  ESP.rtcUserMemoryWrite(0, (uint32_t *)&b, sizeof(b));
-}
-
-// On a crash, save code addresses from the stack to RTC memory, so they can be read from
-// /api/status without a serial console (decode them with xtensa-lx106-elf-addr2line).
-extern "C" void custom_crash_callback(struct rst_info *, uint32_t stack, uint32_t stack_end) {
-  uint32_t buf[48];
-  uint32_t n = 0;
-  for (uint32_t p = stack; p < stack_end && n < 48; p += 4) {
-    uint32_t v = *(uint32_t *)p;
-    if (v >= 0x40200000 && v < 0x40400000) buf[n++] = v;
-  }
-  uint32_t hdr[2] = {0x43525348, n};
-  ESP.rtcUserMemoryWrite(2, hdr, sizeof(hdr));
-  ESP.rtcUserMemoryWrite(4, buf, n * 4);
-}
-
-static void clearBootCounter() {
-  RtcBoot b = {RTC_MAGIC, 0};
-  ESP.rtcUserMemoryWrite(0, (uint32_t *)&b, sizeof(b));
-  bootCounterCleared = true;
-}
 
 // ---------------------------------------------------------------- scheduling
 static uint32_t rebootAt = 0;
@@ -92,8 +54,11 @@ static bool tryConnect(const char *ssid, const char *pass, uint32_t timeoutMs) {
 
 static void connectWifi() {
   WiFi.persistent(false);
+#ifdef ESP32
+  WiFi.hostname(board::HOSTNAME);  // here the name must be set before the interface starts
+#endif
   WiFi.mode(WIFI_STA);
-  WiFi.hostname(HOSTNAME);
+  WiFi.hostname(board::HOSTNAME);
   WiFi.setAutoReconnect(true);
 
   const char *ssid = cfg.wifiSsid[0] ? cfg.wifiSsid : WIFI_SSID;
@@ -120,7 +85,7 @@ static void connectWifi() {
 // ---------------------------------------------------------------- setup / loop
 void setup() {
   Serial.begin(115200);
-  checkSafeMode();
+  safeMode = platform::crashedRepeatedly();
   configLoad();
   i18nSet(cfg.lang);
   mkBegin();
@@ -134,7 +99,7 @@ void setup() {
   connectWifi();
   if (!apMode) {
     configTime(cfg.tzPosix, cfg.ntp);
-    MDNS.begin(HOSTNAME);
+    MDNS.begin(board::HOSTNAME);
     MDNS.addService("http", "tcp", 80);
   }
   webBegin(safeMode);
@@ -148,9 +113,15 @@ void setup() {
 
 void loop() {
   webLoop();
-  if (!apMode) MDNS.update();
+#ifdef ESP8266
+  if (!apMode) MDNS.update();  // on the ESP32 a task does this
+#endif
 
-  if (!bootCounterCleared && millis() > 30000) clearBootCounter();
+  static bool stable = false;
+  if (!stable && millis() > 30000) {
+    stable = true;
+    platform::ranStable();
+  }
   if (rebootAt && (int32_t)(millis() - rebootAt) >= 0) ESP.restart();
 
   if (apMode) {

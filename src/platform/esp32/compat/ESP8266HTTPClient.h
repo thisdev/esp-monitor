@@ -1,0 +1,3 @@
+#pragma once
+#include <HTTPClient.h>
+#define HTTPC_ERROR_CONNECTION_FAILED HTTPC_ERROR_CONNECTION_REFUSED

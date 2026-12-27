@@ -5,7 +5,7 @@
 
 namespace ui {
 
-TFT_eSPI lcd;
+Display lcd;
 TFT_eSPI *gfx = &lcd;
 StripCanvas *cap = nullptr;
 

@@ -6,14 +6,15 @@ Thanks for helping! New widgets, languages, data sources and fixes are welcome.
 
 - Read [docs/architecture.md](docs/architecture.md) first, especially the memory rules: the
   ESP8266 has very little RAM and TLS needs most of it.
-- Guides: [writing a widget](docs/writing-a-widget.md), [translating](docs/translating.md).
+- Guides: [adding a device](docs/porting.md), [writing a widget](docs/writing-a-widget.md), [translating](docs/translating.md).
 - Build with `pio run`; flash with `pio run -t upload` (see [docs/flashing.md](docs/flashing.md)).
 
 ## Before you open a pull request
 
-- `pio run` builds without warnings from `src/`.
+- `pio run -e smalltv-ultra -e waveshare-amoled-18` builds without warnings from `src/`.
 - `python3 scripts/i18n_check.py` passes; new texts are in English and, if you can, German.
-- You tested on a device: the screen looks right on the real display (not only in the
+- You tested on a device ([list](docs/devices.md)) and say on which. Widgets must fit the smallest one,
+  the SmallTV-Ultra: the screen looks right on the real display (not only in the
   screenshot; the case covers the outer pixels), and `heap` in `/api/status` stays above ~25 KB
   while idle.
 - `./scripts/release-check.sh` finds no secrets.

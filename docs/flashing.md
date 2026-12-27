@@ -1,5 +1,8 @@
 # Installing and updating
 
+This page is about the **SmallTV-Ultra**. Other boards: [devices.md](devices.md). Updates over Wi-Fi
+and safe mode are the same everywhere.
+
 The SmallTV-Ultra has no USB-serial chip: its USB-C port only supplies power. All installs
 happen over Wi-Fi through the device's update page. Opening the case is never needed.
 
@@ -50,7 +53,8 @@ the web interface.
 
 If the firmware crashes three times within 30 seconds of starting, it starts in safe mode: only
 Wi-Fi, the web interface and the update page run, so a fixed firmware can always be installed.
-`/api/status` then shows the crash cause and code addresses from the stack; decode them with
+`/api/status` then shows the reason of the restart, and on the ESP8266 also the crash cause and code
+addresses from the stack; decode them with
 
 ```bash
 ~/.platformio/packages/toolchain-xtensa/bin/xtensa-lx106-elf-addr2line -pfiaC \

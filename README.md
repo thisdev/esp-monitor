@@ -1,19 +1,21 @@
 # esp-monitor
 
-Open firmware for the **GeekMagic SmallTV-Ultra**:
+Open firmware for small desk displays:
 
-| Part | Model |
-|---|---|
-| Chip | ESP8266 (ESP-12F module, 4 MB flash) |
-| Display | ST7789, 240×240 IPS, SPI |
-| USB-C | power only, no USB-serial chip: installs run over Wi-Fi |
+| Device | Chip, display | Status |
+|---|---|---|
+| [GeekMagic SmallTV-Ultra](docs/devices/smalltv-ultra.md) | ESP8266, 240×240 IPS | supported |
+| [Waveshare ESP32-S3-Touch-AMOLED-1.8](docs/devices/waveshare-amoled-18.md) | ESP32-S3, 368×448 AMOLED, touch | testing |
 
-Other GeekMagic models (SmallTV Pro, …) use different hardware and are **not supported**.
+Other devices are **not supported**, also not other GeekMagic models (SmallTV Pro, …): their hardware
+is different. Details and what was tested: [docs/devices.md](docs/devices.md). Adding one:
+[docs/porting.md](docs/porting.md).
 
 > [!WARNING]
 > **No warranty.** This is unofficial firmware, provided "as is" ([MIT license](LICENSE)).
 > Installing it replaces the manufacturer's firmware and may leave the device unusable. You do
-> this at your own risk; the authors are not liable for any damage. Not affiliated with GeekMagic.
+> this at your own risk; the authors are not liable for any damage. Not affiliated with GeekMagic
+> or Waveshare.
 
 ## Why
 
@@ -54,6 +56,10 @@ Web interface:
 
 ## Installation
 
+**Waveshare ESP32-S3-Touch-AMOLED-1.8:** over USB, see [its page](docs/devices/waveshare-amoled-18.md).
+
+**GeekMagic SmallTV-Ultra:**
+
 1. Download `installer.bin` and `firmware.bin` from [Releases](../../releases).
 2. Open the update page of the stock firmware, `http://<device-ip>/update`, and upload
    `installer.bin`. (The stock firmware only accepts small images, hence two steps.)
@@ -72,7 +78,8 @@ Requires [PlatformIO](https://platformio.org/).
 
 ```bash
 cp include/secrets.example.h include/secrets.h   # optional: Wi-Fi and admin password
-pio run                                          # firmware
+pio run                                          # firmware for the SmallTV-Ultra
+pio run -e waveshare-amoled-18                   # firmware for the Waveshare board
 pio run -e installer                             # installer
 ESP_HOST=<device-ip> pio run -t upload           # install over Wi-Fi
 ```
@@ -152,9 +159,9 @@ HTTPS certificates are verified. No telemetry, no vendor cloud.
 
 ## Documentation
 
-[Installing](docs/flashing.md) · [Architecture](docs/architecture.md) ·
+[Devices](docs/devices.md) · [Installing](docs/flashing.md) · [Architecture](docs/architecture.md) ·
 [Writing a widget](docs/writing-a-widget.md) · [Translating](docs/translating.md) ·
-[HTTP API](docs/api.md) · [Contributing](CONTRIBUTING.md) · [Security](SECURITY.md)
+[Adding a device](docs/porting.md) · [HTTP API](docs/api.md) · [Contributing](CONTRIBUTING.md) · [Security](SECURITY.md)
 
 ## License
 

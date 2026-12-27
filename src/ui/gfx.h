@@ -20,7 +20,7 @@
 namespace ui {
 
 // ------------------------------------------------------------------ target
-extern TFT_eSPI lcd;     // the physical display
+extern Display lcd;      // the display, or the picture for it (canvas.h)
 extern TFT_eSPI *gfx;    // where drawing goes right now (lcd or a StripCanvas)
 extern StripCanvas *cap; // set while a screenshot strip is drawn
 inline bool capturing() { return cap != nullptr; }
