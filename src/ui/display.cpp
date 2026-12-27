@@ -43,10 +43,15 @@ void displayPreviewBrightness(uint8_t level) {
   setBacklight(level);
 }
 
+// A tap at night lights the display up for a while
+static const uint32_t AWAKE_MS = 30000;
+static uint32_t awakeSince = 0;
+static bool awake = false;
+
 static uint8_t targetBrightness() {
   if (previewUntil && (int32_t)(millis() - previewUntil) < 0) return previewLevel;
   previewUntil = 0;
-  return displayIsNight() ? cfg.nightBrightness : cfg.brightness;
+  return displayIsNight() && !awake ? cfg.nightBrightness : cfg.brightness;
 }
 
 // ---------------------------------------------------------------- notification
@@ -125,7 +130,7 @@ ScreenId displayCurrent() { return current; }
 
 bool displayUses(ScreenId id) {
   if (id == current) return true;
-  return cfg.screens[id].en && !(cfg.nightClockOnly && displayIsNight());
+  return cfg.screens[id].en && !(cfg.nightClockOnly && displayIsNight() && !awake);
 }
 
 static ScreenId nextScreen() {
@@ -161,10 +166,14 @@ void displayNotify(const String &text, uint16_t seconds, uint32_t color) {
 void displayLoop() {
   readTime();
 
-  if (board::tapped()) {  // closes a notification, else shows the next screen
-    ScreenId nx = notifyUntil ? current : nextScreen();
-    if (!notifyUntil && screenAt(nx).enter) screenAt(nx).enter();
+  // A tap closes a notification, lights up the dimmed display at night, or shows the next screen
+  if (board::tapped()) {
+    bool stay = notifyUntil || (displayIsNight() && !awake);
+    ScreenId nx = stay ? current : nextScreen();
+    if (!stay && screenAt(nx).enter) screenAt(nx).enter();
     notifyUntil = 0;
+    awake = displayIsNight();
+    awakeSince = millis();
     switchTo(nx, false);
     return;
   }
@@ -187,6 +196,14 @@ void displayLoop() {
     if (night && cfg.nightClockOnly) switchTo(SCR_BIGCLOCK);
     else switchTo(cfg.screens[current].en ? current : nextScreen());
     return;
+  }
+
+  if (awake && millis() - awakeSince >= AWAKE_MS) {
+    awake = false;
+    if (night && cfg.nightClockOnly) {
+      switchTo(SCR_BIGCLOCK);
+      return;
+    }
   }
 
   uint8_t target = targetBrightness();

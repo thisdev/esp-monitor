@@ -23,7 +23,8 @@ sequence: the manufacturer's
   stays black.
 - The picture moves by a pixel every few minutes, so nothing burns in. Night mode with the display
   off helps too.
-- A tap on the display shows the next screen or closes a notification.
+- A tap on the display shows the next screen or closes a notification. At night the first tap lights up
+  the dimmed display; 30 seconds after the last one it dims again.
 
 ## First install over USB
 
@@ -70,6 +71,6 @@ Version 2, firmware 0.5.1, 2026-12-27:
 | Safe mode after three crashes, update from there | works |
 | Picture on the display itself | works |
 | Colours, position and night brightness on the display | **not checked yet** |
-| Touch | **not checked yet** |
+| Tap for the next screen | works |
 | Access point `esp-monitor-setup` | **not checked yet** |
 | Running for a day or longer | **not checked yet** |
