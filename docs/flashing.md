@@ -8,7 +8,7 @@ happen over Wi-Fi through the device's update page. Opening the case is never ne
 
 ## Before you start
 
-1. Download `installer.bin` and `firmware.bin` from the releases, or build them with PlatformIO:
+1. Download `smalltv-ultra-installer.bin` and `smalltv-ultra-firmware.bin` from the releases, or build them with PlatformIO:
    `pio run -e installer` and `pio run`.
 2. Optional: copy `include/secrets.example.h` to `include/secrets.h` and enter your Wi-Fi and an
    admin password (at least 8 characters). Without it the device opens the access point
@@ -46,7 +46,7 @@ ESP_HOST=192.168.1.50 pio run -t upload
 ```
 
 The script reads the admin password from `include/secrets.h`. If you changed it in the web
-interface, pass it as `ESP_PASS=…`. You can also upload `firmware.bin` under System → Firmware in
+interface, pass it as `ESP_PASS=…`. You can also upload the firmware file under System → Firmware in
 the web interface.
 
 ## Safe mode

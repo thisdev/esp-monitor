@@ -51,7 +51,7 @@ Back to the old firmware: `esptool --port <port> write-flash 0 backup.bin`.
 ## Updates over Wi-Fi
 
 In the web interface (System → Firmware) with `.pio/build/waveshare-amoled-18/firmware.bin` or
-`waveshare-amoled-18-update.bin`, or:
+`waveshare-amoled-18-firmware.bin`, or:
 
 ```bash
 ESP_HOST=esp-monitor-amoled.local ./scripts/ota-upload.sh .pio/build/waveshare-amoled-18/firmware.bin

@@ -1,6 +1,7 @@
 #!/usr/bin/env bash
 # Builds release binaries without include/secrets.h and checks that none of its values ended up
-# in them. Output in release/: installer.bin and firmware.bin (SmallTV-Ultra), waveshare-amoled-18-*.bin
+# in them. Output in release/: <board>-firmware.bin (also the update), smalltv-ultra-installer.bin and
+# waveshare-amoled-18-usb.bin (first install)
 set -euo pipefail
 cd "$(dirname "$0")/.."
 
@@ -9,11 +10,11 @@ ENVS=(-e installer -e smalltv-ultra -e waveshare-amoled-18)
 pio run "${ENVS[@]}" -t clean >/dev/null
 pio run "${ENVS[@]}"
 mkdir -p release
-cp .pio/build/installer/firmware.bin release/installer.bin
-cp .pio/build/smalltv-ultra/firmware.bin release/firmware.bin
-# Waveshare board: the update, and one file with everything for the first install over USB
+cp .pio/build/installer/firmware.bin release/smalltv-ultra-installer.bin
+cp .pio/build/smalltv-ultra/firmware.bin release/smalltv-ultra-firmware.bin
+# For the first install over USB: one file with bootloader, partition table and firmware
 W=.pio/build/waveshare-amoled-18
-cp $W/firmware.bin release/waveshare-amoled-18-update.bin
+cp $W/firmware.bin release/waveshare-amoled-18-firmware.bin
 pio pkg exec -p tool-esptoolpy -- esptool.py --chip esp32s3 merge_bin -o release/waveshare-amoled-18-usb.bin \
   0x0 $W/bootloader.bin 0x8000 $W/partitions.bin 0x10000 $W/firmware.bin
 

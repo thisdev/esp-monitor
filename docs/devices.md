@@ -16,6 +16,9 @@ What the status means:
 **Not supported:** every other device, also other GeekMagic models (SmallTV Pro, …). They look alike
 but have different hardware. Never install a firmware made for another device.
 
+**Report how it runs on your device:** [open an issue](../../../issues/new/choose) and choose "Device
+report". A report from daily use is what turns "testing" into "supported".
+
 Got it running on another device? [porting.md](porting.md) shows how to add a board.
 
 ## Which one is running?

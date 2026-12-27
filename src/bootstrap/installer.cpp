@@ -25,8 +25,8 @@ static const char PAGE[] PROGMEM = R"HTML(<!doctype html><html><head><meta chars
 <style>body{font:16px system-ui,sans-serif;background:#000;color:#f5f5f7;max-width:520px;margin:40px auto;padding:0 16px}
 form{background:#1c1c1e;border-radius:16px;padding:18px}input,button{font:inherit;margin-top:12px}
 button{background:#0a84ff;color:#fff;border:0;border-radius:10px;padding:9px 16px}p{color:#98989f}</style></head>
-<body><h1>esp-monitor installer</h1><p>Step 2 of 2: choose <b>firmware.bin</b> (from the release or
-<code>.pio/build/smalltv-ultra/</code>) and upload it. The device restarts with esp-monitor.</p>
+<body><h1>esp-monitor installer</h1><p>Step 2 of 2: choose <b>smalltv-ultra-firmware.bin</b> from the release
+(or <code>.pio/build/smalltv-ultra/firmware.bin</code>) and upload it. The device restarts with esp-monitor.</p>
 <form method="POST" action="/update" enctype="multipart/form-data"><input type="file" name="firmware" accept=".bin">
 <br><button>Install</button></form></body></html>)HTML";
 

@@ -36,9 +36,9 @@ requested (see [Privacy](#privacy)).
 |---|---|---|
 | ![Word clock](docs/images/word-clock.png) | ![Forecast](docs/images/forecast.png) | ![Widget "Progress"](docs/images/widget-progress.png) |
 
-| [Mining watcher](#mining-watcher): one miner | several miners |
-|---|---|
-| ![One miner](docs/images/widget-mining.png) | ![Several miners](docs/images/widget-mining-overview.png) |
+| [Mining watcher](#mining-watcher): one miner | several miners | [Balcony solar](#balcony-solar) |
+|---|---|---|
+| ![One miner](docs/images/widget-mining.png) | ![Several miners](docs/images/widget-mining-overview.png) | ![Balcony solar](docs/images/widget-balcony-solar.png) |
 
 Web interface:
 
@@ -51,25 +51,30 @@ Web interface:
 - Weather: 5-day forecast, 24-hour chart, warnings ([Bright Sky](https://brightsky.dev) / DWD;
   Germany and neighbours)
 - [Mining watcher](#mining-watcher): live values of your Bitaxe, NerdAxe and other AxeOS miners
+- [Balcony solar](#balcony-solar): how many plug-in solar devices are in use in Germany
 - Home Assistant values, stock and crypto quotes, clocks, photo album, notifications, night mode
+- Touch, where the device has it: a tap shows the next screen
 - Web interface with live preview, English and German
 
 ## Installation
 
-**Waveshare ESP32-S3-Touch-AMOLED-1.8:** over USB, see [its page](docs/devices/waveshare-amoled-18.md).
+Files in [Releases](../../releases) start with the name of the device. Only use the ones for yours.
+
+**Waveshare ESP32-S3-Touch-AMOLED-1.8:** over USB with `waveshare-amoled-18-usb.bin`, step by step on
+[its page](docs/devices/waveshare-amoled-18.md).
 
 **GeekMagic SmallTV-Ultra:**
 
-1. Download `installer.bin` and `firmware.bin` from [Releases](../../releases).
+1. Download `smalltv-ultra-installer.bin` and `smalltv-ultra-firmware.bin`.
 2. Open the update page of the stock firmware, `http://<device-ip>/update`, and upload
-   `installer.bin`. (The stock firmware only accepts small images, hence two steps.)
+   the installer. (The stock firmware only accepts small images, hence two steps.)
 3. The device restarts and shows the installer. It joins the Wi-Fi the stock firmware used, or
    opens the access point `esp-monitor-setup` (then use `http://192.168.4.1`).
-4. Open the address shown on the display and upload `firmware.bin`.
+4. Open the address shown on the display and upload the firmware.
 5. Open `http://esp-monitor.local` (or the IP on the display), **set an admin password**, then
    location, screens and language.
 
-Updates: upload a new `firmware.bin` in the web interface (System → Firmware).
+Updates on every device: upload the new `…-firmware.bin` in the web interface (System → Firmware).
 Details, safe mode and going back to the stock firmware: [docs/flashing.md](docs/flashing.md).
 
 ## Building
@@ -105,6 +110,17 @@ reads them directly in your network, without a cloud or an account.
 
 Setup: web interface → Widgets → enter the IP addresses, then switch on "Mining watcher" under
 Display. It is off by default and connects to nothing until an address is entered.
+
+## Balcony solar
+
+Shows the number of plug-in solar devices ("Balkonkraftwerke") in use in Germany, the new ones of
+this month and this year, and a bar per month for the last twelve months. The current month is bright.
+
+The numbers come from the official register, the Marktstammdatenregister of the Bundesnetzagentur
+(licence [dl-de/by-2-0](https://www.govdata.de/dl-de/by-2-0)). The widget asks once a day.
+
+Setup: switch it on under Display; it is off by default. Optional: up to two German postcodes or
+municipalities under Widgets, each with its own row.
 
 ## Your own widgets
 
@@ -153,6 +169,7 @@ The device connects only to:
 | `api.brightsky.dev` | location set | coordinates, time zone |
 | Home Assistant (your network) | if configured | your token |
 | Miners (your network, widget "Mining watcher") | if configured | nothing |
+| `www.marktstammdatenregister.de` (widget "Balcony solar") | widget switched on or shown | dates; if entered, postcode or municipality |
 | `www.ls-tc.de`, `www.tradegatebsx.com`, `api.kraken.com` | quotes added | instrument ID |
 
 HTTPS certificates are verified. No telemetry, no vendor cloud.

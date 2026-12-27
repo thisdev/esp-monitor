@@ -1,0 +1,37 @@
+name: Bug
+description: Something doesn't work as it should
+labels: [bug]
+body:
+  - type: dropdown
+    id: device
+    attributes:
+      label: Device
+      options:
+        - GeekMagic SmallTV-Ultra
+        - Waveshare ESP32-S3-Touch-AMOLED-1.8
+        - Another one (please name it below)
+    validations:
+      required: true
+  - type: input
+    id: version
+    attributes:
+      label: Firmware version
+      description: System in the web interface, or `fw` in `/api/status`
+    validations:
+      required: true
+  - type: textarea
+    id: what
+    attributes:
+      label: What happens, and what did you expect?
+    validations:
+      required: true
+  - type: textarea
+    id: steps
+    attributes:
+      label: How can it be reproduced?
+  - type: textarea
+    id: status
+    attributes:
+      label: Output of `/api/status`
+      description: "Optional, helps with crashes. **Remove `ssid`, `ip` and `station` first**: this page is public."
+      render: json

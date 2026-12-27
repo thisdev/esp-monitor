@@ -1,0 +1,36 @@
+name: New device
+description: Suggest a device that esp-monitor should run on
+title: "New device: "
+labels: [enhancement]
+body:
+  - type: markdown
+    attributes:
+      value: "You want to port it yourself? Start with [Adding a device](https://github.com/thisdev/esp-monitor/blob/main/docs/porting.md)."
+  - type: input
+    id: device
+    attributes:
+      label: Manufacturer, model and version
+    validations:
+      required: true
+  - type: input
+    id: link
+    attributes:
+      label: Link to the product or its documentation
+  - type: textarea
+    id: hardware
+    attributes:
+      label: Hardware, as far as known
+      placeholder: |
+        Chip (ESP8266, ESP32, ESP32-S3 …), flash, PSRAM
+        Display: size, controller, how it is connected
+        Touch, buttons
+        Can it be flashed over USB?
+  - type: dropdown
+    id: test
+    attributes:
+      label: Do you have the device and would you test builds on it?
+      options:
+        - "Yes"
+        - "No"
+    validations:
+      required: true

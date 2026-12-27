@@ -1,0 +1,44 @@
+name: Device report
+description: How esp-monitor runs on your device, also if everything works
+title: "Device report: "
+body:
+  - type: markdown
+    attributes:
+      value: Thanks! Reports decide the status in the [device list](https://github.com/thisdev/esp-monitor/blob/main/docs/devices.md).
+  - type: dropdown
+    id: device
+    attributes:
+      label: Device
+      options:
+        - GeekMagic SmallTV-Ultra
+        - Waveshare ESP32-S3-Touch-AMOLED-1.8, version 1 (SH8601)
+        - Waveshare ESP32-S3-Touch-AMOLED-1.8, version 2 (CO5300)
+        - Waveshare ESP32-S3-Touch-AMOLED-1.8, don't know which version
+        - Another one (please describe below)
+    validations:
+      required: true
+  - type: input
+    id: version
+    attributes:
+      label: Firmware version
+      description: System in the web interface, or `fw` in `/api/status`
+      placeholder: 0.6.0
+    validations:
+      required: true
+  - type: checkboxes
+    id: works
+    attributes:
+      label: What works
+      options:
+        - label: "Picture: right colours, nothing cut off"
+        - label: Brightness and night mode
+        - label: Joining the Wi-Fi network
+        - label: Weather
+        - label: Update over Wi-Fi
+        - label: Touch (if the device has it)
+        - label: Ran for a day or longer without a restart
+  - type: textarea
+    id: notes
+    attributes:
+      label: What doesn't work, or anything else
+      description: Photos help. Please make sure they show no passwords, tokens or your address.
