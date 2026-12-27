@@ -24,7 +24,7 @@ Installing, updating and going back to the stock firmware: [flashing.md](../flas
 
 ## Tested
 
-Code for several boards (version after 0.5.1), 2026-12-27:
+Firmware 0.6.0, 2026-12-27:
 
 | | |
 |---|---|

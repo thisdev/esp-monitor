@@ -59,18 +59,17 @@ ESP_HOST=esp-monitor-amoled.local ./scripts/ota-upload.sh .pio/build/waveshare-a
 
 ## Tested
 
-Version 2, firmware 0.5.1, 2026-12-27:
+Version 2, firmware 0.6.0, 2026-12-27:
 
 | | |
 |---|---|
 | Joining a stored Wi-Fi network, `esp-monitor-amoled.local` | works |
 | Weather, quotes and balcony solar over HTTPS | works; about 235 KB heap idle, 177 KB at the lowest |
-| Screens and notifications (checked in screenshots) | works |
+| All screens on the display, checked by the maintainer | works |
 | Settings after a restart, photos | works |
 | Update over Wi-Fi; a file for the SmallTV-Ultra is refused | works |
 | Safe mode after three crashes, update from there | works |
 | Picture on the display itself, centred, nothing cut off | works |
-| Exact colours on the display | **not checked yet** |
 | Tap for the next screen | works |
 | Access point `esp-monitor-setup` | **not checked yet** |
 | Running for a day or longer | **not checked yet** |
