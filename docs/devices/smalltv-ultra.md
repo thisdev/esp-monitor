@@ -21,3 +21,14 @@ Installing, updating and going back to the stock firmware: [flashing.md](../flas
   [architecture.md](../architecture.md#memory-rules-esp8266).
 - The case covers the outer pixels: keep text inside the safe area.
 - A firmware without a working `/update` page can only be recovered by opening the case.
+
+## Tested
+
+Code for several boards (version after 0.5.1), 2026-12-27:
+
+| | |
+|---|---|
+| Update over Wi-Fi from 0.5.1, settings kept | works |
+| A file for the Waveshare board is refused by `ota-upload.sh` | works |
+| Weather, mining watcher, balcony solar | works; 24 KB heap idle, as before |
+| Photo upload | **not checked** since the change |
