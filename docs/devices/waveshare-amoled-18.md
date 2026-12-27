@@ -69,8 +69,8 @@ Version 2, firmware 0.5.1, 2026-12-27:
 | Settings after a restart, photos | works |
 | Update over Wi-Fi; a file for the SmallTV-Ultra is refused | works |
 | Safe mode after three crashes, update from there | works |
-| Picture on the display itself | works |
-| Colours, position and night brightness on the display | **not checked yet** |
+| Picture on the display itself, centred, nothing cut off | works |
+| Exact colours on the display | **not checked yet** |
 | Tap for the next screen | works |
 | Access point `esp-monitor-setup` | **not checked yet** |
 | Running for a day or longer | **not checked yet** |

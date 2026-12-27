@@ -2,6 +2,8 @@
 
 Open firmware for small desk displays:
 
+<img src="docs/images/devices.jpg" alt="SmallTV-Ultra with the mining watcher next to the Waveshare AMOLED board with the balcony solar widget" width="700">
+
 | Device | Chip, display | Status |
 |---|---|---|
 | [GeekMagic SmallTV-Ultra](docs/devices/smalltv-ultra.md) | ESP8266, 240×240 IPS | supported |
