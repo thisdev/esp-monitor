@@ -6,7 +6,7 @@ Status: **testing** (version 2), **untested** (version 1) · environment `wavesh
 | Part | |
 |---|---|
 | Chip | ESP32-S3, 2 × 240 MHz, 8 MB PSRAM (octal), 16 MB flash (quad) |
-| Display | AMOLED 368×448 over QSPI: D0–D3 = 4, 5, 6, 7, clock 11, CS 12, no reset line |
+| Display | AMOLED 368×448 over QSPI: D0–D3 = 4, 5, 6, 7, clock 11, CS 12; reset over the port expander (TCA9554, I²C 0x20, pins 0–2) |
 | Controllers | version 1: display SH8601, touch FT3168 (I²C 0x38); version 2: CO5300, CST816 (0x15) |
 | Touch | I²C SDA 15, SCL 14, interrupt 21 |
 | USB-C | power, serial console and flashing |
@@ -68,7 +68,8 @@ Version 2, firmware 0.5.1, 2026-12-27:
 | Settings after a restart, photos | works |
 | Update over Wi-Fi; a file for the SmallTV-Ultra is refused | works |
 | Safe mode after three crashes, update from there | works |
-| Picture on the display itself: colours, position, brightness | **not checked yet** |
+| Picture on the display itself | works |
+| Colours, position and night brightness on the display | **not checked yet** |
 | Touch | **not checked yet** |
 | Access point `esp-monitor-setup` | **not checked yet** |
 | Running for a day or longer | **not checked yet** |

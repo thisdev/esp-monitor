@@ -45,6 +45,9 @@ Everything is drawn for **240×240**. There are two ways to get that on the disp
   (115 KB, so not on an ESP8266). `show()` scales it and sends it with your own driver.
   Example: `waveshare-amoled-18`.
 
+Check what your display driver returns: the screenshot in the web interface comes from memory and looks
+right even if the display stays black.
+
 Displays that can burn in (AMOLED) should move the picture a little from time to time.
 
 ## 3. The environment

@@ -113,8 +113,39 @@ bool tapped() {
 }
 
 // ---------------------------------------------------------------- start
+static int readRegister(uint8_t chip, uint8_t reg) {
+  Wire.beginTransmission(chip);
+  Wire.write(reg);
+  if (Wire.endTransmission() != 0 || Wire.requestFrom(chip, (uint8_t)1) != 1) return -1;
+  return Wire.read();
+}
+
+static void writeRegister(uint8_t chip, uint8_t reg, uint8_t value) {
+  Wire.beginTransmission(chip);
+  Wire.write(reg);
+  Wire.write(value);
+  Wire.endTransmission();
+}
+
+// The reset lines of the display and the touch chip are not on the ESP32 but on pins 0 … 2 of a port
+// expander (TCA9554). The manufacturer's examples start with this reset too.
+static void resetDisplay() {
+  static const uint8_t EXPANDER = 0x20, OUTPUTS = 1, DIRECTION = 3, LINES = 0x07;
+  int out = readRegister(EXPANDER, OUTPUTS), dir = readRegister(EXPANDER, DIRECTION);
+  if (out < 0 || dir < 0) {
+    Serial.println("board: no port expander");
+    return;
+  }
+  writeRegister(EXPANDER, OUTPUTS, out & ~LINES);
+  writeRegister(EXPANDER, DIRECTION, dir & ~LINES);  // 0 = output
+  delay(20);
+  writeRegister(EXPANDER, OUTPUTS, out | LINES);
+  delay(300);  // until the touch chip answers
+}
+
 void begin() {
   Wire.begin(PIN_SDA, PIN_SCL);
+  resetDisplay();
   Wire.beginTransmission(TOUCH_V1);
   bool v1 = Wire.endTransmission() == 0;
   Serial.printf("board: version %d\n", v1 ? 1 : 2);
