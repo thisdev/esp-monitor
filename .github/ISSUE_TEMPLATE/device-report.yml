@@ -22,7 +22,7 @@ body:
     attributes:
       label: Firmware version
       description: System in the web interface, or `fw` in `/api/status`
-      placeholder: 0.6.0
+      placeholder: 0.7.0
     validations:
       required: true
   - type: checkboxes

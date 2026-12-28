@@ -23,8 +23,8 @@ sequence: the manufacturer's
   SmallTV-Ultra: larger digits, higher charts, more room between the lines.
 - The picture moves by a pixel every few minutes, in the margin of 8 and 10 pixels, so nothing burns in. Night mode with the display
   off helps too.
-- Photos have 360×438 pixels. Photos uploaded with 0.6.0 (240×240) are not shown any more: format the
-  photo storage and upload them again.
+- Photos have 360×438 pixels. Photos uploaded with 0.6.0 (240×240) are not shown any more. The web
+  interface lists them as empty tiles: delete them there (✕) and upload them again.
 - A tap on the display shows the next screen or closes a notification. At night the first tap lights up
   the dimmed display; 30 seconds after the last one it dims again.
 
@@ -61,8 +61,9 @@ ESP_HOST=esp-monitor-amoled.local ./scripts/ota-upload.sh .pio/build/waveshare-a
 
 ## Tested
 
-The screens in full resolution came after 0.6.0 (which enlarged a 240×240 picture). The maintainer
-checked them on the display on 2026-12-28: sharp, nothing cut off by the round corners.
+Version 2, firmware 0.7.0, 2026-12-28: the screens in full resolution, checked on the display by the
+maintainer (sharp, nothing cut off by the round corners); the release file starts and joins the stored
+Wi-Fi network.
 
 Version 2, firmware 0.6.0, 2026-12-27:
 
