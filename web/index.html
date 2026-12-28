@@ -93,12 +93,12 @@ button:focus-visible,input[type=checkbox]:focus-visible,input[type=range]:focus-
 .wxd .s{color:var(--mut);font-size:12px}
 .alert{border-radius:10px;padding:9px 12px;margin-top:10px;font-size:14px}
 .photos{display:grid;grid-template-columns:repeat(auto-fill,minmax(110px,1fr));gap:10px;margin:14px 0}
-.ph{position:relative;border-radius:12px;overflow:hidden;aspect-ratio:1;background:#232325}
+.ph{position:relative;border-radius:12px;overflow:hidden;aspect-ratio:var(--pic,1);background:#232325}
 .ph canvas{width:100%;height:100%;display:block}
 .ph button{position:absolute;top:6px;right:6px;padding:2px 9px;font-size:12px;background:rgba(0,0,0,.6)}
 .live{display:flex;gap:18px;align-items:center;margin-bottom:16px;flex-wrap:wrap}
-.frame{width:252px;height:252px;padding:6px;border-radius:18px;background:#000;box-shadow:0 0 0 1px rgba(255,255,255,.05),0 8px 24px rgba(0,0,0,.5);flex:none}
-.frame img{width:240px;height:240px;display:block;border-radius:4px;image-rendering:pixelated}
+.frame{width:252px;padding:6px;border-radius:18px;background:#000;box-shadow:0 0 0 1px rgba(255,255,255,.05),0 8px 24px rgba(0,0,0,.5);flex:none}
+.frame img{width:240px;aspect-ratio:var(--pic,1);display:block;border-radius:4px;image-rendering:var(--pix,pixelated)}
 .frame img.busy{opacity:.5}
 .hat{display:grid;grid-template-columns:18px 1.5fr 1fr 120px;gap:8px;align-items:center}
 .n{color:var(--mut);font-size:12px;text-align:right}
@@ -324,7 +324,7 @@ pre{padding:12px;overflow-x:auto;white-space:pre-wrap;word-break:break-all;margi
       <div class="bar"><i id="fsBar"></i></div>
       <p class="hint" id="fsInfo"></p>
       <div class="photos" id="photoGrid"></div>
-      <label for="upload" data-t>Add photos (cropped to 240×240 in the browser)</label>
+      <label for="upload" data-t>Add photos (cropped to fit the display in the browser)</label>
       <input type="file" id="upload" accept="image/*" multiple>
     </div>
   </section>
@@ -418,6 +418,7 @@ const TZ=[
  ["UTC","UTC0","UTC"]];
 const ICON={"clear-day":"☀️","clear-night":"🌙","partly-cloudy-day":"⛅","partly-cloudy-night":"☁️","cloudy":"☁️","fog":"🌫️","wind":"💨","rain":"🌧️","sleet":"🌨️","snow":"❄️","hail":"🌨️","thunderstorm":"⛈️","unknown":"❔"};
 const SEV=["","#ffd200","#ff8700","#d71e1e","#9600aa"];
+let pic={w:240,h:240};  // size of the display's picture, photos have it too
 let cfg={},status={},meta={screens:[],langs:[["en","English"]]},dirty=false;
 
 async function api(path,opts={}){
@@ -652,6 +653,9 @@ async function save(){
 // ---------------------------------------------------------------- status, weather, photos
 async function loadStatus(){
   try{status=await api("/api/status")}catch(e){$("#pWifi").innerHTML=`<b>${esc(t("offline"))}</b>`;return}
+  if(status.picture)pic=status.picture;
+  document.documentElement.style.setProperty("--pic",pic.w/pic.h);
+  document.documentElement.style.setProperty("--pix",pic.w>240?"auto":"pixelated");
   $("#pTime").innerHTML=`<b>${status.time.slice(11,16)}</b>${status.synced?"":" "+esc(t("(not synced)"))}`;
   $("#pWifi").innerHTML=status.ap_mode?`<b>${esc(t("Access point"))}</b>`:`${esc(t("Wi-Fi"))} <b>${status.rssi} dBm</b>`;
   const w=status.weather;
@@ -691,7 +695,7 @@ async function loadWeather(){try{wxData=await api("/api/weather");wxRender()}cat
 
 async function loadPhotos(){
   let p;try{p=await api("/api/photos")}catch(e){return}
-  $("#photoGrid").innerHTML=p.files.map(f=>`<div class="ph"><canvas width="240" height="240" data-name="${esc(f.name)}"></canvas>
+  $("#photoGrid").innerHTML=p.files.map(f=>`<div class="ph"><canvas width="${pic.w}" height="${pic.h}" data-name="${esc(f.name)}"></canvas>
     <button data-del="${esc(f.name)}" aria-label="${esc(t("Delete {0}",f.name))}">✕</button></div>`).join("");
   // load previews one after another (the device serves one request at a time)
   for(const c of $$("#photoGrid canvas")){
@@ -701,20 +705,20 @@ async function loadPhotos(){
     if(!confirm(t("Delete {0}?",b.dataset.del)))return;
     try{await api("/api/photo?name="+encodeURIComponent(b.dataset.del),{method:"DELETE"});loadPhotos();loadStatus()}catch(e){toast(e.message,1)}});
 }
-// Photos are cropped to 240×240 in the browser and sent as RGB565, high byte first.
+// Photos are cropped to the size of the display's picture in the browser and sent as RGB565, high byte first.
 async function toRaw(file){
-  const img=await createImageBitmap(file);const s=Math.min(img.width,img.height);
-  const c=document.createElement("canvas");c.width=c.height=240;
+  const {w,h}=pic,img=await createImageBitmap(file),s=Math.min(img.width/w,img.height/h);  // s: photo pixels per pixel
+  const c=document.createElement("canvas");c.width=w;c.height=h;
   const g=c.getContext("2d");g.imageSmoothingQuality="high";
-  g.drawImage(img,(img.width-s)/2,(img.height-s)/2,s,s,0,0,240,240);
-  const px=g.getImageData(0,0,240,240).data,out=new Uint8Array(240*240*2);
+  g.drawImage(img,(img.width-s*w)/2,(img.height-s*h)/2,s*w,s*h,0,0,w,h);
+  const px=g.getImageData(0,0,w,h).data,out=new Uint8Array(w*h*2);
   for(let i=0,o=0;i<px.length;i+=4,o+=2){
     const v=((px[i]&0xF8)<<8)|((px[i+1]&0xFC)<<3)|(px[i+2]>>3);out[o]=v>>8;out[o+1]=v&255}
   return new Blob([out],{type:"application/octet-stream"});
 }
 function drawRaw(c,b){
-  if(b.length!==240*240*2)return;
-  const g=c.getContext("2d"),im=g.createImageData(240,240),d=im.data;
+  if(b.length!==c.width*c.height*2)return;
+  const g=c.getContext("2d"),im=g.createImageData(c.width,c.height),d=im.data;
   for(let i=0,o=0;i<b.length;i+=2,o+=4){const v=(b[i]<<8)|b[i+1];
     d[o]=(v>>8&0xF8)|(v>>13);d[o+1]=(v>>3&0xFC)|(v>>9&3);d[o+2]=(v<<3&0xF8)|(v>>2&7);d[o+3]=255}
   g.putImageData(im,0,0);

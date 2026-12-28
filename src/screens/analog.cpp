@@ -5,24 +5,26 @@
 
 using namespace ui;
 
-static const int CX = 120, CY = 120;
+static const int CX = 120, CY = 120 + XH / 10;
+static const bool BELOW = XH >= 40;  // date and temperature fit below the clock
 static float drawn[3] = {-1, -1, -1};  // angles of the hands on the display (hour, minute, second)
 
 static void hand(int which, float a, uint16_t col) {
   float s = sinf(a), c = -cosf(a);
+  uint32_t bg = col == BG ? BG : below(BG);  // erasing: the edges too
   if (which == 2) {  // seconds: thin, with a counterweight
-    tft.drawWedgeLine(CX - s * 20, CY - c * 20, CX + s * 96, CY + c * 96, 1.6f, 0.9f, col, BG);
+    tft.drawWedgeLine(CX - s * 20, CY - c * 20, CX + s * 96, CY + c * 96, 1.6f, 0.9f, col, bg);
     return;
   }
   float len = which == 0 ? 54 : 86, w = which == 0 ? 4.0f : 3.2f;
   // short thin neck, then the wide blade
-  tft.drawWideLine(CX, CY, CX + s * 16, CY + c * 16, 2.2f, col, BG);
-  tft.drawWedgeLine(CX + s * 16, CY + c * 16, CX + s * len, CY + c * len, w, w * 0.85f, col, BG);
+  tft.drawWideLine(CX, CY, CX + s * 16, CY + c * 16, 2.2f, col, bg);
+  tft.drawWedgeLine(CX + s * 16, CY + c * 16, CX + s * len, CY + c * len, w, w * 0.85f, col, bg);
 }
 
 static void numbers() {
   static const char *const NUM[] = {"12", "3", "6", "9"};
-  static const int NX[] = {120, 201, 120, 39}, NY[] = {54, 127, 202, 127};
+  static const int NX[] = {120, 201, 120, 39}, NY[] = {CY - 66, CY + 7, CY + 82, CY + 7};
   for (int i = 0; i < 4; i++) text(NUM[i], NX[i], NY[i], CENTER, L1, BG, F_T20);
 }
 
@@ -47,15 +49,22 @@ void analogDraw(bool full) {
       if (drawn[i] >= 0) hand(i, drawn[i], BG);  // erase the old hands
     numbers();                                  // a hand may have covered one
   }
-  if (timeValid) {
+  if (BELOW) {
+    if (full || newDay()) {
+      String s = dateText(now, false);
+      if (wx.cur.valid) s += " · " + temp(wx.cur.t10);
+      tft.fillRect(0, CY + 118, W, H - CY - 118, BG);
+      text(s, 120, H - 25, CENTER, L2, BG, F_T16);
+    }
+  } else if (timeValid) {
     text(dateText(now, false), 120, 86, CENTER, ORANGE, BG, F_T13);
     if (wx.cur.valid) text(temp(wx.cur.t10), 120, 170, CENTER, L2, BG, F_T13);
   }
   hand(0, a[0], L1);
   hand(1, a[1], L1);
-  tft.fillSmoothCircle(CX, CY, 4.5f, L1, BG);
+  tft.fillSmoothCircle(CX, CY, 4.5f, L1, below(BG));
   hand(2, a[2], ORANGE);
-  tft.fillSmoothCircle(CX, CY, 3.5f, ORANGE, BG);
+  tft.fillSmoothCircle(CX, CY, 3.5f, ORANGE, below(BG));
   tft.fillSmoothCircle(CX, CY, 1.4f, BG, ORANGE);
   if (!capturing()) memcpy(drawn, a, sizeof(a));
 }

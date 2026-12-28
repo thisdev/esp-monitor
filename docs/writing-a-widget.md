@@ -100,6 +100,9 @@ The display calls `draw(true)` once when the widget appears, on a black screen, 
   parts that changed (the display cannot be read back, so paint over the old content with `BG`).
 - Keep text inside the safe area: `SAFE_L` = 10 … `SAFE_R` = 230, `SAFE_T` = 10 …
   `SAFE_B` = 228. The case covers the outer pixels.
+- Some displays are higher than wide: `H` and `SAFE_B` are larger there, and `XH` is the extra height
+  (0 on a square display). A widget made for 240×240 works there too and leaves the rest free; adding
+  parts of `XH` to positions uses it. Example: `src/widgets/progress/`.
 - If the widget keeps state between draws, don't change it while `capturing()` is true: a
   screenshot calls `draw(true)` 15 times, once per strip.
 
@@ -113,7 +116,7 @@ What `widgets/widget.h` gives you (from `ui/gfx.h`):
 | `title`, `caption`, `card` | screen title, small caption, rounded rectangle |
 | `L1`, `L2`, `L3`, `CARD`, `CARD2`, `ACC`, `GREEN`, `RED` … | the colour palette (`ACC` = the user's accent colour) |
 | `F_T11` … `F_T20`, `F_NUM_M`, `F_NUM_L`, `F_TEMP`, `F_TIME`, `F_CLOCK_XL` | fonts; the number fonts contain only digits and a few signs |
-| `W`, `H`, `PAD`, `SAFE_L/T/R/B` | layout |
+| `W`, `H`, `XH`, `PAD`, `SAFE_L/T/R/B` | layout |
 | `now`, `timeValid`, `newMinute()`, `newDay()` | current local time |
 | `temp`, `hhmm`, `dateText`, `decimal`, `percent` | formatting in the current language |
 | `drawIcon(icon, x, y, size)`, `ic…` | weather icons and small symbols |

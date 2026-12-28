@@ -27,8 +27,8 @@ void marketsDraw(bool full) {
     text(hhmm(u.tm_hour * 60 + u.tm_min), W - PAD, TITLE_Y - 1, RIGHT, L3, BG, F_T13);
   }
   if (!n) return;
-  const int TOP = 38, AV = SAFE_B - TOP;
-  int RH = min(48, AV / n), y0 = TOP + (n < 4 ? 0 : (AV - RH * n) / 2);
+  const int TOP = 38 + XH / 8, AV = SAFE_B - TOP;
+  int RH = min(48 + XH / 8, AV / n), y0 = TOP + (n < 4 ? 0 : (AV - RH * n) / 2);
   bool big = RH >= 42;
   const uint8_t *fn = big ? F_T16 : F_T13;
   int pw = big ? 60 : 54, ph = big ? 19 : 16;

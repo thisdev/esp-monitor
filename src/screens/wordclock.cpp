@@ -106,15 +106,16 @@ void wordsDraw(bool full) {
     wc.light(now.tm_hour, now.tm_min, lit);
     dots = now.tm_min % 5;
   }
-  const int CW = 18, RH = 19, X0 = (W - COLS * CW) / 2, Y0 = 25;
+  const int CW = 18, RH = 19 + XH / 13, X0 = (W - COLS * CW) / 2, Y0 = (H - ROWS * RH) / 2;
   uint16_t off = c565(40, 40, 44);
   for (int r = 0; r < ROWS; r++)
     for (int c = 0; c < COLS; c++) {
-      int cx = X0 + c * CW + CW / 2, base = Y0 + r * RH + 14;
+      int cx = X0 + c * CW + CW / 2, base = Y0 + r * RH + RH / 2 + 5;
       if (!full) tft.fillRect(cx - CW / 2, base - 15, CW, RH, BG);
       text(letter(wc.grid[r], c), cx, base, CENTER, lit[r][c] ? L1 : off, BG, F_T16);
     }
   // minute dots in the corners, clockwise from the top left
-  const int px[] = {15, 225, 225, 15}, py[] = {15, 15, 225, 225};
-  for (int i = 0; i < 4; i++) tft.fillSmoothCircle(px[i], py[i], 2.5f, i < dots ? ACC : off, BG);
+  const int T = 15 + XH / 6, B = H - 15 - XH / 6;
+  const int x[] = {15, 225, 225, 15}, y[] = {T, T, B, B};
+  for (int i = 0; i < 4; i++) tft.fillSmoothCircle(x[i], y[i], 2.5f, i < dots ? ACC : off, BG);
 }

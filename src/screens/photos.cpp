@@ -1,6 +1,6 @@
 // Photo album: full-screen pictures from the flash file system with the time in a small pill.
 //
-// Photos are stored raw: 240×240 pixels RGB565, high byte first (115,200 bytes). The web
+// Photos are stored raw in the size of the picture (PHOTO_BYTES): RGB565, high byte first. The web
 // interface converts them in the browser, so the device needs no JPEG decoder and its RAM stays
 // free for TLS.
 #include <LittleFS.h>
@@ -20,19 +20,21 @@ static void clockPill() {
   if (!timeValid) return;
   String t = hhmm(now.tm_hour * 60 + now.tm_min);
   int w = width(t.c_str(), F_T16) + 20;
-  card(W - PAD - w, 196, w, 28, 14, TFT_BLACK, TFT_BLACK);
-  text(t, W - PAD - w / 2, 215, CENTER, L1, TFT_BLACK, F_T16);
+  const int y = 196 + XH - XH / 4;
+  card(W - PAD - w, y, w, 28, 14, TFT_BLACK, TFT_BLACK);
+  text(t, W - PAD - w / 2, y + 19, CENTER, L1, TFT_BLACK, F_T16);
 }
 
 static void emptyState() {
   title(T(S_PHOTOS));
-  card(10, 40, 220, 186, 18, CARD);
+  const int y = 40 + XH / 8, c = H / 2 - 38;  // top of the card, top of the symbol
+  card(10, y, 220, SAFE_B - 2 - y, 18, CARD);
   // symbol: two mountains and a sun
-  tft.fillSmoothRoundRect(92, 82, 56, 44, 8, CARD2, CARD);
-  tft.fillTriangle(98, 120, 114, 98, 128, 120, L3);
-  tft.fillTriangle(116, 120, 130, 104, 142, 120, L2);
-  tft.fillSmoothCircle(132, 93, 4, YELLOW, CARD2);
-  wrap(T(S_NO_PHOTOS), 120, 156, 190, 20, 3, L2, CARD, F_T13);
+  tft.fillSmoothRoundRect(92, c, 56, 44, 8, CARD2, CARD);
+  tft.fillTriangle(98, c + 38, 114, c + 16, 128, c + 38, L3);
+  tft.fillTriangle(116, c + 38, 130, c + 22, 142, c + 38, L2);
+  tft.fillSmoothCircle(132, c + 11, 4, YELLOW, CARD2);
+  wrap(T(S_NO_PHOTOS), 120, c + 74, 190, 20, 3, L2, CARD, F_T13);
 }
 
 void photoDraw(bool full) {
@@ -49,6 +51,9 @@ void photoDraw(bool full) {
   String path = photoPath(shownIndex % n);
   File f = LittleFS.open(path, "r");
   if (!f) return;
+#if FRAME_BUFFER
+  f.read((uint8_t *)lcd.pixels(), PHOTO_BYTES);
+#else
   if (capturing()) {
     // file and sprite both hold display byte order: copy the rows of this strip directly
     f.seek((size_t)cap->top() * 480);
@@ -68,6 +73,7 @@ void photoDraw(bool full) {
     }
     free(buf);
   }
+#endif
   f.close();
   clockPill();
 }

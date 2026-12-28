@@ -84,12 +84,12 @@ void haDraw(bool full) {
   bool anyData = false;
   for (int k = 0; k < n; k++) anyData |= ha.v[idx[k]].valid || ha.v[idx[k]].missing;
 
+  const int X0 = 12, Y0 = 40 + XH / 8, TW = W - 2 * X0, TH = SAFE_B - Y0, G = 8;
   if (!n || (!anyData && ha.error[0])) {
-    tft.fillRect(0, 40, W, H - 40, BG);
-    wrap(!n ? T(S_HA_PICK) : ha.error, 120, 126, 200, 20, 4, n ? ORANGE : L2, BG, F_T16);
+    tft.fillRect(0, Y0, W, H - Y0, BG);
+    wrap(!n ? T(S_HA_PICK) : ha.error, 120, H / 2 + 6, 200, 20, 4, n ? ORANGE : L2, BG, F_T16);
     return;
   }
-  const int X0 = 12, Y0 = 40, TW = W - 2 * X0, TH = SAFE_B - Y0, G = 8;
   int cols = n <= 3 ? 1 : 2, rows = (n + cols - 1) / cols;
   int tw = (TW - (cols - 1) * G) / cols, th = (TH - (rows - 1) * G) / rows;
   for (int k = 0; k < n; k++) {

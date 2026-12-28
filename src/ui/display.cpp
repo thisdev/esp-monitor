@@ -66,7 +66,7 @@ static void notifyDraw(bool full) {
   if (full) {
     int lines = wrap(notifyText.c_str(), 120, 0, W - 32, 26, 5, L1, CARD, F_T20, true);
     H = 58 + lines * 26 + 10;
-    Y = (240 - H) / 2;
+    Y = (ui::H - H) / 2;
     card(X, Y, W, H, 20, CARD);
     // app icon: coloured square with a bell
     card(X + 14, Y + 14, 22, 22, 6, notifyColor, CARD);
@@ -233,9 +233,10 @@ void displayLoop() {
 void displayMessage(const char *title, const char *line1, const char *line2) {
   initColors();
   tft.fillScreen(BG);
-  text(title, 120, 100, CENTER, ACC, BG, F_T20);
-  if (line1) text(fit(line1, 216, F_T16), 120, 132, CENTER, L1, BG, F_T16);
-  if (line2) text(fit(line2, 216, F_T13), 120, 156, CENTER, L2, BG, F_T13);
+  const int y = H / 2;
+  text(title, 120, y - 20, CENTER, ACC, BG, F_T20);
+  if (line1) text(fit(line1, 216, F_T16), 120, y + 12, CENTER, L1, BG, F_T16);
+  if (line2) text(fit(line2, 216, F_T13), 120, y + 36, CENTER, L2, BG, F_T13);
   releaseFont();
   board::show();
   if (!blCurrent) setBacklight(cfg.brightness ? cfg.brightness : 120);
@@ -250,13 +251,10 @@ void displayInit() {
 // Draws the current screen (or the notification) once more, strip by strip, into an off-screen
 // canvas and streams it as a 24-bit BMP, bottom row first as BMP expects. The display itself is
 // not touched. Screens that keep state between draws must not change it while capturing().
-bool displayCapture(void (*sink)(const uint8_t *data, size_t len, void *ctx), void *ctx) {
-  const int SH = 16, RB = 4;  // strip height, rows per network packet
-  StripCanvas canvas(&lcd);
-  if (!canvas.begin(SH)) return false;
-  uint8_t *out = (uint8_t *)malloc(240 * 3 * RB);
-  if (!out) return false;
+typedef void (*CaptureSink)(const uint8_t *data, size_t len, void *ctx);
+static const int RB = 4;  // rows per network packet
 
+static void bmpHeader(CaptureSink sink, void *ctx) {
   uint8_t h[54] = {'B', 'M'};
   auto put32 = [&](int at, uint32_t v) {
     for (int i = 0; i < 4; i++) h[at + i] = v >> (8 * i);
@@ -264,13 +262,65 @@ bool displayCapture(void (*sink)(const uint8_t *data, size_t len, void *ctx), vo
   put32(2, DISPLAY_BMP_SIZE);
   put32(10, 54);   // offset of the pixel data
   put32(14, 40);   // BITMAPINFOHEADER
-  put32(18, 240);  // width
-  put32(22, 240);  // height (positive: bottom row first)
+  put32(18, SCREEN_W);
+  put32(22, SCREEN_H);  // positive: bottom row first
   h[26] = 1;       // planes
   h[28] = 24;      // bits per pixel
-  put32(34, 240 * 240 * 3);
+  put32(34, SCREEN_W * SCREEN_H * 3);
   sink(h, sizeof(h), ctx);
+}
 
+// Sends the given rows of a picture, the last one first. out: room for RB rows
+static void bmpRows(const uint16_t *img, int rows, uint8_t *out, CaptureSink sink, void *ctx) {
+  for (int r0 = rows - 1; r0 >= 0; r0 -= RB) {
+    uint8_t *o = out;
+    for (int r = r0; r > r0 - RB && r >= 0; r--) {
+      for (int x = 0; x < SCREEN_W; x++) {
+        uint16_t p = img[r * SCREEN_W + x];
+        p = (p >> 8) | (p << 8);
+        uint8_t R = p >> 11, G = (p >> 5) & 63, B = p & 31;
+        *o++ = (B << 3) | (B >> 2);
+        *o++ = (G << 2) | (G >> 4);
+        *o++ = (R << 3) | (R >> 2);
+      }
+    }
+    sink(out, o - out, ctx);
+  }
+}
+
+#if FRAME_BUFFER
+// Here the screen is drawn in one go. The picture for the display is kept meanwhile: the screenshot
+// may show another language or time of day.
+bool displayCapture(CaptureSink sink, void *ctx) {
+  const size_t bytes = SCREEN_W * SCREEN_H * 2;
+  uint8_t *out = (uint8_t *)malloc(SCREEN_W * 3 * RB), *keep = (uint8_t *)malloc(bytes);
+  if (out && keep && lcd.pixels()) {
+    memcpy(keep, lcd.pixels(), bytes);
+    readTime();
+    cap = &lcd;
+    lcd.fillScreen(BG);
+    if (notifyUntil) notifyDraw(true);
+    else screenAt(current).draw(true);
+    releaseFont();
+    cap = nullptr;
+    bmpHeader(sink, ctx);
+    bmpRows(lcd.pixels(), SCREEN_H, out, sink, ctx);
+    memcpy(lcd.pixels(), keep, bytes);
+  }
+  bool ok = out && keep;
+  free(out);
+  free(keep);
+  return ok;
+}
+#else
+bool displayCapture(CaptureSink sink, void *ctx) {
+  const int SH = 16;  // strip height
+  StripCanvas canvas(&lcd);
+  if (!canvas.begin(SH)) return false;
+  uint8_t *out = (uint8_t *)malloc(SCREEN_W * 3 * RB);
+  if (!out) return false;
+
+  bmpHeader(sink, ctx);
   readTime();
   cap = &canvas;
   for (int s = 240 / SH - 1; s >= 0; s--) {
@@ -279,21 +329,7 @@ bool displayCapture(void (*sink)(const uint8_t *data, size_t len, void *ctx), vo
     if (notifyUntil) notifyDraw(true);
     else screenAt(current).draw(true);
     gfx = &lcd;
-    const uint16_t *img = canvas.pixels();
-    for (int r0 = SH - 1; r0 >= 0; r0 -= RB) {
-      uint8_t *o = out;
-      for (int r = r0; r > r0 - RB; r--) {
-        for (int x = 0; x < 240; x++) {
-          uint16_t p = img[r * 240 + x];
-          p = (p >> 8) | (p << 8);
-          uint8_t R = p >> 11, G = (p >> 5) & 63, B = p & 31;
-          *o++ = (B << 3) | (B >> 2);
-          *o++ = (G << 2) | (G >> 4);
-          *o++ = (R << 3) | (R >> 2);
-        }
-      }
-      sink(out, o - out, ctx);
-    }
+    bmpRows(canvas.pixels(), SH, out, sink, ctx);
     yield();
   }
   cap = nullptr;
@@ -302,3 +338,4 @@ bool displayCapture(void (*sink)(const uint8_t *data, size_t len, void *ctx), vo
   free(out);
   return true;
 }
+#endif

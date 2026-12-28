@@ -166,8 +166,8 @@ void tempBar(int x0, int x1, int y, int h, float t0, float t1, uint16_t under) {
     float t = t0 + (t1 - t0) * (x - x0) / (float)max(1, x1 - x0);
     tft.drawFastVLine(x, y, h, tempColor(t));
   }
-  tft.fillSmoothCircle(x0 + r, y + r - 0.5f, r, tempColor(t0), under);
-  tft.fillSmoothCircle(x1 - r, y + r - 0.5f, r, tempColor(t1), under);
+  tft.fillSmoothCircle(x0 + r, y + r - 0.5f, r, tempColor(t0), below(under));
+  tft.fillSmoothCircle(x1 - r, y + r - 0.5f, r, tempColor(t1), below(under));
 }
 
 }  // namespace ui

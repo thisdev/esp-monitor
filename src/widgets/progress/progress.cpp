@@ -35,8 +35,8 @@ WIDGET_TEXTS(TEXTS_EN)
 WIDGET_TRANSLATION(de, TEXTS_DE)
 
 // ---------------------------------------------------------------- layout
-static const int Y0 = 44;    // top of the first row
-static const int RH = 46;    // row height
+static const int Y0 = 44 + XH / 8;  // top of the first row (XH: extra height of some displays)
+static const int RH = 46 + XH / 5;  // row height
 static const int BAR_DY = 26, BAR_H = 8;
 
 // ---------------------------------------------------------------- values

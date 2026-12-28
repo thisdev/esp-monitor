@@ -18,7 +18,7 @@ void forecastDraw(bool full) {
     hi = max(hi, wx.days[i].tmax10);
   }
   if (hi - lo < 20) hi = lo + 20;
-  const int TOP = 34, RH = min(40, (SAFE_B - TOP) / n), BX0 = 132, BX1 = 186;
+  const int TOP = 34 + XH / 8, RH = min(40 + XH / 8, (SAFE_B - TOP) / n), BX0 = 132, BX1 = 186;
   for (int i = 0; i < n; i++) {
     const WxDay &d = wx.days[i];
     int y = TOP + i * RH, cy = y + RH / 2, base = cy + 6;

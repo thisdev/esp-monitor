@@ -6,7 +6,7 @@
 namespace ui {
 
 Display lcd;
-TFT_eSPI *gfx = &lcd;
+Canvas *gfx = &lcd;
 StripCanvas *cap = nullptr;
 
 // ------------------------------------------------------------------ colours
@@ -68,13 +68,18 @@ uint16_t alertColor(uint8_t sev, uint16_t &textCol) {
 }
 
 // ------------------------------------------------------------------ text
+// The fonts have the size of the picture's pixels, so text works in pixels
 void useFont(const uint8_t *f) {
-  if (!tft.fontLoaded || tft.gFont.gArray != f) tft.loadFont(f);
+  TFT_eSPI &d = pixelTarget(tft);
+  if (!d.fontLoaded || d.gFont.gArray != f) d.loadFont(f);
 }
 
 void releaseFont() {
-  if (tft.fontLoaded) tft.unloadFont();
+  TFT_eSPI &d = pixelTarget(tft);
+  if (d.fontLoaded) d.unloadFont();
 }
+
+static int units(int pixels) { return SCREEN_W == 240 ? pixels : (int)lroundf(pixels / UNIT); }
 
 // TFT_eSPI draws normal spaces too narrow in smooth fonts; no-break spaces have the real width.
 static const char *nb(const char *s, char *buf, size_t len) {
@@ -94,20 +99,21 @@ static const char *nb(const char *s, char *buf, size_t len) {
 int width(const char *s, const uint8_t *f) {
   char b[160];
   useFont(f);
-  return tft.textWidth(nb(s, b, sizeof(b)));
+  return units(pixelTarget(tft).textWidth(nb(s, b, sizeof(b))));
 }
 
 int text(const char *s, int x, int y, Align al, uint16_t fg, uint16_t bg, const uint8_t *f, bool fill) {
   char b[160];
   nb(s, b, sizeof(b));
   useFont(f);
-  int w = tft.textWidth(b);
-  int x0 = al == LEFT ? x : al == CENTER ? x - w / 2 : x - w;
-  tft.setTextColor(fg, bg, fill);
-  tft.setTextWrap(false, false);
-  tft.setCursor(x0, y - tft.gFont.maxAscent);
-  tft.print(b);
-  return w;
+  TFT_eSPI &d = pixelTarget(tft);
+  int w = d.textWidth(b);
+  int x0 = al == LEFT ? px(x) : al == CENTER ? px(x) - w / 2 : px(x) - w;
+  d.setTextColor(fg, bg, fill);
+  d.setTextWrap(false, false);
+  d.setCursor(x0, px(y) - d.gFont.maxAscent);
+  d.print(b);
+  return units(w);
 }
 
 int text(const String &s, int x, int y, Align al, uint16_t fg, uint16_t bg, const uint8_t *f, bool fill) {

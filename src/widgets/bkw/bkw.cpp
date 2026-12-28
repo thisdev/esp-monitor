@@ -293,9 +293,11 @@ static void changed() {
 
 // ---------------------------------------------------------------- drawing
 static const int R = W - PAD;
-static const int NUMBER_Y = 78;                // baseline
-static const int BARS_Y = 160, BARS_H = 34;    // bottom edge, highest bar
-static const int ROWS_Y = 189;                 // first baseline with three rows
+// XH: extra height of some displays, mostly for the bars
+static const int NUMBER_Y = 78 + XH / 8;       // baseline
+static const int MONTHS_Y = 106 + XH / 4;      // top of the part with the months
+static const int BARS_H = 34 + XH / 3, BARS_Y = MONTHS_Y + 20 + BARS_H;  // highest bar, bottom edge
+static const int ROWS_Y = BARS_Y + 29 + XH / 16;  // first baseline with three rows
 
 static String grouped(int32_t v) {
   if (v < 0) return "–";
@@ -308,7 +310,7 @@ static String added(int32_t v) { return v < 0 ? String("–") : "+" + grouped(v)
 // Up to 9,999,999 in one size: F_NUM_L is too wide for most of these numbers. F_TIME has digits of
 // equal width, but no separators, so they are drawn.
 static void drawTotal(bool full) {
-  if (!full) tft.fillRect(0, 40, W, 46, BG);
+  if (!full) tft.fillRect(0, NUMBER_Y - 38, W, 46, BG);
   String s(count[Q_TOTAL]);
   const bool comma = T(S_THOUSANDS)[0] == ',';
   const int digit = width("00", F_TIME) - width("0", F_TIME);  // a width ends at the last digit's edge
@@ -323,17 +325,17 @@ static void drawTotal(bool full) {
     x += digit * (to - from);
   }
   if (!full) return;
-  text(TX(IN_USE), PAD, 97, LEFT, L2, BG, F_T13);
-  text("MaStR", R, 97, RIGHT, L3, BG, F_T11);
+  text(TX(IN_USE), PAD, NUMBER_Y + 19, LEFT, L2, BG, F_T13);
+  text("MaStR", R, NUMBER_Y + 19, RIGHT, L3, BG, F_T11);
 }
 
 // The newest month as a number, the last 12 months as bars with their initials
 static void drawMonths(bool full) {
-  if (!full) tft.fillRect(0, 106, W, ROWS_Y - 15 - 106, BG);
+  if (!full) tft.fillRect(0, MONTHS_Y, W, ROWS_Y - 15 - MONTHS_Y, BG);
   char b[48];
   snprintf(b, sizeof(b), TX(NEW_IN), T(S_JANUARY + newest % 12));
-  text(b, PAD, 119, LEFT, L2, BG, F_T13);
-  text(added(months[0]), R, 120, RIGHT, YELLOW, BG, F_T16);
+  text(b, PAD, MONTHS_Y + 13, LEFT, L2, BG, F_T13);
+  text(added(months[0]), R, MONTHS_Y + 14, RIGHT, YELLOW, BG, F_T16);
 
   int32_t top = 1;
   for (int32_t m : months) top = max(top, m);
@@ -348,7 +350,7 @@ static void drawMonths(bool full) {
     uint8_t n = 1;
     while ((b[n] & 0xC0) == 0x80) n++;
     b[n] = 0;
-    text(b, x + BW / 2, 172, CENTER, i ? L2 : L1, BG, F_T11);
+    text(b, x + BW / 2, BARS_Y + 12, CENTER, i ? L2 : L1, BG, F_T11);
   }
 }
 
@@ -366,7 +368,7 @@ static void drawRows(bool full) {
   for (uint8_t i = 0; i <= newest % 12 && sum != UNKNOWN; i++)
     sum = months[i] == UNKNOWN ? UNKNOWN : sum + months[i];
   const bool tight = region(0)[0] && region(1)[0];  // three rows
-  const int step = tight ? 17 : 20;
+  const int step = tight ? 17 + XH / 16 : 20 + XH / 8;
   int y = tight ? ROWS_Y : ROWS_Y + 11;
   char b[48];
   snprintf(b, sizeof(b), TX(NEW_YEAR), newest / 12);
@@ -393,7 +395,7 @@ static void draw(bool full) {
     if (full || dirty & D_MONTHS) drawMonths(full);
     if (full || dirty & D_ROWS) drawRows(full);
   } else {
-    wrap(fails ? TX(OFFLINE) : TX(LOADING), 120, 120, 200, 22, 3, fails ? ORANGE : L2, BG, F_T16);
+    wrap(fails ? TX(OFFLINE) : TX(LOADING), 120, H / 2, 200, 22, 3, fails ? ORANGE : L2, BG, F_T16);
   }
   if (capturing()) return;
   dirty = 0;

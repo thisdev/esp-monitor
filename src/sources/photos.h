@@ -1,9 +1,11 @@
 // Photo storage on the flash file system (LittleFS), folder /photos.
-// Each photo is a raw 240×240 RGB565 image, high byte first (PHOTO_BYTES).
+// Each photo is a raw RGB565 image, high byte first, in the size of the picture (SCREEN_W × SCREEN_H).
 #pragma once
 #include <Arduino.h>
 
-static const size_t PHOTO_BYTES = 240 * 240 * 2;
+#include "ui/canvas.h"
+
+static const size_t PHOTO_BYTES = SCREEN_W * SCREEN_H * 2;
 
 extern bool fsOk;          // file system mounted
 int photoCount();

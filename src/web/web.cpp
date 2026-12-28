@@ -249,6 +249,8 @@ static void handleStatus() {
   doc["m"] = "esp-monitor";
   doc["fw"] = FW_VERSION;
   doc["board"] = board::ID;
+  doc["picture"]["w"] = SCREEN_W;  // pixels of a screenshot and of a photo
+  doc["picture"]["h"] = SCREEN_H;
   doc["free_sketch"] = ESP.getFreeSketchSpace();
   doc["safe_mode"] = safeMode;
   doc["ap_mode"] = apMode;

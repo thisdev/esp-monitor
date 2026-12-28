@@ -3,6 +3,7 @@
 #include <Arduino.h>
 
 #include "screens/screens.h"
+#include "ui/canvas.h"
 
 void displayInit();
 // Full-screen status message (boot, Wi-Fi, safe mode)
@@ -24,7 +25,7 @@ void displayPreviewBrightness(uint8_t level);
 uint8_t displayBrightness();
 bool displayIsNight();
 
-// Screenshot of the current screen as a 24-bit BMP (240 × 240), passed to sink in pieces.
+// Screenshot of the current screen as a 24-bit BMP (SCREEN_W × SCREEN_H), passed to sink in pieces.
 // false if there is not enough memory (nothing was sent then).
-static const uint32_t DISPLAY_BMP_SIZE = 54 + 240 * 240 * 3;
+static const uint32_t DISPLAY_BMP_SIZE = 54 + SCREEN_W * SCREEN_H * 3;
 bool displayCapture(void (*sink)(const uint8_t *data, size_t len, void *ctx), void *ctx);

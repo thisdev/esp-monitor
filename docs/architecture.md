@@ -22,9 +22,13 @@ scripts/            build helpers, OTA upload, translation check, release check
 ## Boards and chips
 
 The build picks one folder from `boards/` and one from `platform/` (`build_src_filter` in
-`platformio.ini`); everything else is shared. All screens draw a 240×240 picture through `ui::lcd`.
-On the SmallTV-Ultra that is the display itself. Boards with `FRAME_BUFFER=1` get the picture in memory
-and bring it to their display in `board::show()`, which the screen manager calls after every drawing.
+`platformio.ini`); everything else is shared. All screens draw through `ui::lcd`. On the
+SmallTV-Ultra that is the display itself. Boards with `FRAME_BUFFER=1` get the picture in memory and
+bring it to their display in `board::show()`, which the screen manager calls after every drawing.
+
+Screens work in layout units: the picture is always 240 units wide (`W`) and at least 240 high (`H`).
+On a finer display (`SCREEN_W` × `SCREEN_H` pixels) the `Canvas` in `ui/canvas.h` turns the units into
+pixels while drawing, and the fonts exist in that size, so everything is as sharp as the display.
 
 The shared code uses the names of the ESP8266 Arduino core. On the ESP32, `platform/esp32/compat/`
 provides them on top of its own libraries, so screens and widgets need no `#ifdef`. How to add a
@@ -61,10 +65,10 @@ handles night mode and brightness, and once a second calls the screen's `draw(fu
 
 Screens draw through `tft`, which points at the display, or at an off-screen strip while a
 screenshot is taken (`ui::capturing()`). For a screenshot the screen is drawn 15 times into a
-240×16 strip, so drawing must be repeatable: do not change state while `capturing()` is true.
+240×16 strip (once with `FRAME_BUFFER=1`), so drawing must be repeatable: do not change state while `capturing()` is true.
 
 The home screen composes itself off-screen in strips too, so that text and shapes can blend with
-the gradient below them (`StripCanvas` with a read-back callback).
+the gradient below them (`StripCanvas` can be read back).
 
 ## Data sources
 

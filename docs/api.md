@@ -43,7 +43,7 @@ rest_command:
 |---|---|
 | `POST /api/screen?id=<key>` | show a screen now (keys: `GET /api/meta`) |
 | `POST /api/brightness?value=0..255` | preview a brightness for 10 seconds |
-| `GET /api/screenshot` | the current screen as a 240×240 24-bit BMP |
+| `GET /api/screenshot` | the current screen as a 24-bit BMP, 240×240 (Waveshare AMOLED: 360×438) |
 | `GET /api/screenshot?sim=HHMM&icon=N` | home screen preview at another time of day / with weather icon N (0–12, order of `WxIcon` in `src/sources/weather.h`) |
 | `GET /api/screenshot?lang=en&place=Berlin` | any screen in another language / with another place name; the settings stay unchanged |
 
@@ -51,7 +51,7 @@ rest_command:
 
 | Endpoint | |
 |---|---|
-| `GET /api/status` | firmware, board, Wi-Fi, uptime, free heap, current screen, data source state, crash info |
+| `GET /api/status` | firmware, board, size of the picture, Wi-Fi, uptime, free heap, current screen, data source state, crash info |
 | `GET /api/meta` | languages and screens this firmware offers, whether a password is set |
 | `GET /api/weather` | current weather, days, hours, warnings |
 | `GET /api/ha/values` | current Home Assistant tile values |
@@ -95,7 +95,7 @@ The response is `{"ok":true,"reboot":false}`; with `reboot: true` the device res
 | Endpoint | |
 |---|---|
 | `GET /api/photos` | list and storage use |
-| `POST /api/photos` | multipart upload, field `photo`: raw 240×240 RGB565, high byte first (115,200 bytes) |
+| `POST /api/photos` | multipart upload, field `photo`: raw RGB565, high byte first, in the size `picture` from `/api/status` (240×240: 115,200 bytes) |
 | `GET /api/photo?name=…` | one photo (raw) |
 | `DELETE /api/photo?name=…` | delete one |
 | `POST /api/fs/format` | format the photo storage |

@@ -19,10 +19,12 @@ sequence: the manufacturer's
 
 ## What is different from the SmallTV-Ultra
 
-- The 240×240 picture is shown 1.5 times larger (360×360) in the middle; the rest of the display
-  stays black.
-- The picture moves by a pixel every few minutes, so nothing burns in. Night mode with the display
+- The screens are drawn in the resolution of the display (360×438 pixels) and are higher than on the
+  SmallTV-Ultra: larger digits, higher charts, more room between the lines.
+- The picture moves by a pixel every few minutes, in the margin of 8 and 10 pixels, so nothing burns in. Night mode with the display
   off helps too.
+- Photos have 360×438 pixels. Photos uploaded with 0.6.0 (240×240) are not shown any more: format the
+  photo storage and upload them again.
 - A tap on the display shows the next screen or closes a notification. At night the first tap lights up
   the dimmed display; 30 seconds after the last one it dims again.
 
@@ -58,6 +60,9 @@ ESP_HOST=esp-monitor-amoled.local ./scripts/ota-upload.sh .pio/build/waveshare-a
 ```
 
 ## Tested
+
+The screens in full resolution came after 0.6.0 (which enlarged a 240×240 picture). The maintainer
+checked them on the display on 2026-12-28: sharp, nothing cut off by the round corners.
 
 Version 2, firmware 0.6.0, 2026-12-27:
 

@@ -28,27 +28,27 @@ uint32_t homeRenderMs() { return renderMs; }
 
 // Layout (baselines)
 static const int XL = 16, XR = 224;    // text column
-static const int Y_DATE = 29;          // date
-static const int Y_PLACE = 54;         // place name
-static const int Y_TEMP = 128;         // temperature and time
-static const int Y_ICON = 154;         // centre of the weather icon
-static const int Y_COND = 190;         // condition / sunrise
-static const int Y_HILO = 213;         // high and low / sunset
+static const int Y_DATE = 29 + XH / 8;          // date
+static const int Y_PLACE = 54 + XH / 6;         // place name
+static const int Y_TEMP = 128 + XH * 2 / 5;         // temperature and time
+static const int Y_ICON = 154 + XH - XH / 8;         // centre of the weather icon
+static const int Y_COND = 190 + XH - XH / 8;         // condition / sunrise
+static const int Y_HILO = 213 + XH - XH / 8;         // high and low / sunset
 
 // ------------------------------------------------------------------ strip buffer
-static StripCanvas *SC = nullptr;
+// The buffer is accessed in pixels, everything else is in layout units. On a board with a frame
+// buffer the one strip is the whole picture.
 static uint16_t *SB = nullptr;
 static int SY0 = 0, SH = 0;
 
 static inline uint16_t sw(uint16_t c) { return (c >> 8) | (c << 8); }
 static inline bool inStrip(int y) { return y >= SY0 && y < SY0 + SH; }
-static inline bool band(int ya, int yb) { return yb >= SY0 && ya < SY0 + SH; }
+static inline bool band(int ya, int yb) { return px(yb) >= SY0 && px(ya) < SY0 + SH; }
 static inline void blend(int x, int y, uint16_t c, int a) {
-  if (a <= 0 || (unsigned)x >= 240 || !inStrip(y)) return;
-  uint16_t &p = SB[(y - SY0) * 240 + x];
+  if (a <= 0 || (unsigned)x >= SCREEN_W || !inStrip(y)) return;
+  uint16_t &p = SB[(y - SY0) * SCREEN_W + x];
   p = sw(a >= 255 ? c : lcd.alphaBlend(a, c, sw(p)));
 }
-static uint16_t readBack(uint16_t x, uint16_t y) { return SC->readPixel(x, y); }
 
 static float clamp01(float v) { return v < 0 ? 0 : v > 1 ? 1 : v; }
 static float smooth(float e0, float e1, float x) {
@@ -158,7 +158,7 @@ static void computeSky() {
   if (skyIcon == WX_PARTLY_NIGHT || skyIcon == WX_PARTLY_DAY) starK *= 0.5f;
 }
 
-static Rgb skyRgb(int y) { return lerpc(skyTop, skyBottom, clamp01(y / 239.0f)); }
+static Rgb skyRgb(float y) { return lerpc(skyTop, skyBottom, clamp01(y / (H - 1.0f))); }
 static uint16_t skyAt(int y) {
   Rgb c = skyRgb(y);
   return c565(c.r, c.g, c.b);
@@ -170,7 +170,7 @@ static void skyFill() {
   static const uint8_t BAYER[4][4] = {{0, 8, 2, 10}, {12, 4, 14, 6}, {3, 11, 1, 9}, {15, 7, 13, 5}};
   for (int r = 0; r < SH; r++) {
     int y = SY0 + r;
-    Rgb c = skyRgb(y);
+    Rgb c = skyRgb(y / UNIT);
     uint16_t pat[4];
     for (int i = 0; i < 4; i++) {
       float t = (BAYER[y & 3][i] + 0.5f) / 16.0f;
@@ -178,8 +178,8 @@ static void skyFill() {
           B = min(31, (int)(c.b * 31 / 255 + t));
       pat[i] = sw((R << 11) | (G << 5) | B);
     }
-    uint16_t *row = SB + r * 240;
-    for (int x = 0; x < 240; x++) row[x] = pat[x & 3];
+    uint16_t *row = SB + r * SCREEN_W;
+    for (int x = 0; x < SCREEN_W; x++) row[x] = pat[x & 3];
   }
 }
 
@@ -196,15 +196,18 @@ static void stars() {
     int x = rnd(s) % 240, y = rnd(s) % 150;
     int br = rnd(s) % 100;
     float tw = 0.75f + 0.25f * (((i * 7 + nowM) % 5) / 4.0f);  // twinkle from minute to minute
-    blend(x, y, TFT_WHITE, (int)(starK * (0.2f + 0.6f * br / 100.0f) * tw * 255));
+    int a = starK * (0.2f + 0.6f * br / 100.0f) * tw * 255;
+    blend(px(x), px(y), TFT_WHITE, a);
+    if (UNIT > 1 && br > 50) blend(px(x) + 1, px(y), TFT_WHITE, a);  // finer pixels: some stars get two
   }
 }
 
 // ------------------------------------------------------------------ small symbols
-// Anti-aliased filled polygon (convex), 4×4 supersampling; points in screen coordinates
-static void fillPoly(const float *px, const float *py, int n, uint16_t c, uint8_t alpha = 255) {
-  float x0 = 240, x1 = 0, y0 = 240, y1 = 0;
+// Anti-aliased filled polygon (convex), 4×4 supersampling
+static void fillPoly(const float *ux, const float *uy, int n, uint16_t c, uint8_t alpha = 255) {
+  float px[4], py[4], x0 = SCREEN_W, x1 = 0, y0 = SCREEN_H, y1 = 0;  // in pixels
   for (int i = 0; i < n; i++) {
+    px[i] = ux[i] * UNIT, py[i] = uy[i] * UNIT;
     x0 = min(x0, px[i]), x1 = max(x1, px[i]), y0 = min(y0, py[i]), y1 = max(y1, py[i]);
   }
   for (int y = max((int)y0, SY0); y <= min((int)y1, SY0 + SH - 1); y++)
@@ -250,10 +253,11 @@ static void locationArrow(float x, float y, float s, uint16_t c) {
 static void sunEvent(float cx, float hy, bool rise, uint16_t c) {
   if (!band((int)hy - 10, (int)hy + 9)) return;
   const float r = 3.6f;
-  for (int y = (int)(hy - r - 1); y <= (int)hy; y++)  // half disc
-    for (int x = (int)(cx - r - 1); x <= (int)(cx + r + 1); x++) {
-      float dx = x + 0.5f - cx, dy = y + 0.5f - hy, d = sqrtf(dx * dx + dy * dy);
-      float cov = clamp01(r - d + 0.5f) * clamp01(hy - (y + 0.5f) + 0.5f);
+  const float pr = r * UNIT, px0 = cx * UNIT, py0 = hy * UNIT;  // in pixels
+  for (int y = (int)(py0 - pr - 1); y <= (int)py0; y++)  // half disc
+    for (int x = (int)(px0 - pr - 1); x <= (int)(px0 + pr + 1); x++) {
+      float dx = x + 0.5f - px0, dy = y + 0.5f - py0, d = sqrtf(dx * dx + dy * dy);
+      float cov = clamp01(pr - d + 0.5f) * clamp01(py0 - (y + 0.5f) + 0.5f);
       if (cov > 0) blend(x, y, c, (int)(cov * 255));
     }
   for (int k = 0; k < 5; k++) {  // rays at 0°, 45°, 90°, 135°, 180°
@@ -281,6 +285,7 @@ static void sunEvent(float cx, float hy, bool rise, uint16_t c) {
 
 // Crescent moon, blended over the sky (the generic icon would cut it out with black)
 static void crescent(float cx, float cy, float r) {
+  cx *= UNIT, cy *= UNIT, r *= UNIT;  // pixels from here on
   float ox = cx + r * 0.5f, oy = cy - r * 0.4f, orr = r * 0.85f;
   for (int y = (int)(cy - r - 1); y <= (int)(cy + r + 1); y++) {
     if (!inStrip(y)) continue;
@@ -295,6 +300,11 @@ static void crescent(float cx, float cy, float r) {
 }
 
 // ------------------------------------------------------------------ content
+// The text colour as background colour as well: the edges blend with the sky below
+static int label(const String &s, int x, int y, Align al, uint16_t c, const uint8_t *f) {
+  return text(s, x, y, al, c, c, f);
+}
+
 static bool timeBeside = true;  // time next to the temperature (else in the date row)
 
 static String tempText() {
@@ -311,17 +321,18 @@ static void header() {
 
   if (band(Y_DATE - 14, Y_DATE + 4)) {
     int right = XR;
-    if (!timeBeside && tt.length()) right -= text(tt, XR, Y_DATE, RIGHT, TFT_WHITE, 0, F_T16) + 10;
-    if (timeValid) text(fit(dateText(now, true).c_str(), right - XL, F_T13), XL, Y_DATE, LEFT, onSky(Y_DATE, 215), 0, F_T13);
+    if (!timeBeside && tt.length()) right -= label(tt, XR, Y_DATE, RIGHT, TFT_WHITE, F_T16) + 10;
+    String date = timeValid ? fit(dateText(now, true).c_str(), right - XL, F_T13) : String();
+    if (timeValid) label(date, XL, Y_DATE, LEFT, onSky(Y_DATE, 215), F_T13);
   }
   if (band(Y_PLACE - 18, Y_PLACE + 5)) {
     String place = fit(locationName().c_str(), XR - XL - 20, F_T20);
-    int w = text(place, XL, Y_PLACE, LEFT, TFT_WHITE, 0, F_T20);
+    int w = label(place, XL, Y_PLACE, LEFT, TFT_WHITE, F_T20);
     if (cfg.hasLoc) locationArrow(XL + w + 10, Y_PLACE - 7, 5.2f, TFT_WHITE);
   }
   if (band(Y_TEMP - 58, Y_TEMP + 2)) {
-    text(tempText(), XL - 3, Y_TEMP, LEFT, TFT_WHITE, 0, F_TEMP);
-    if (timeBeside && tt.length()) text(tt, XR, Y_TEMP, RIGHT, TFT_WHITE, 0, F_TIME);
+    label(tempText(), XL - 3, Y_TEMP, LEFT, TFT_WHITE, F_TEMP);
+    if (timeBeside && tt.length()) label(tt, XR, Y_TEMP, RIGHT, TFT_WHITE, F_TIME);
   }
 }
 
@@ -340,7 +351,7 @@ static bool haLine(int avail, uint16_t col) {
       n++;
     }
   if (!n) return false;
-  text(fit(hv.c_str(), avail, F_T16), XL, Y_HILO, LEFT, col, 0, F_T16);
+  label(fit(hv.c_str(), avail, F_T16), XL, Y_HILO, LEFT, col, F_T16);
   return true;
 }
 
@@ -352,8 +363,8 @@ static void footer() {
     uint16_t c = onSky(Y_COND, 225);
     int w1 = width(hhmm(riseM).c_str(), F_T16), w2 = width(hhmm(setM).c_str(), F_T16);
     int w = max(w1, w2);
-    text(hhmm(riseM), XR, Y_COND, RIGHT, c, 0, F_T16);
-    text(hhmm(setM), XR, Y_HILO, RIGHT, c, 0, F_T16);
+    label(hhmm(riseM), XR, Y_COND, RIGHT, c, F_T16);
+    label(hhmm(setM), XR, Y_HILO, RIGHT, c, F_T16);
     sunEvent(XR - w - 13, Y_COND - 7, true, c);
     sunEvent(XR - w - 13, Y_HILO - 7, false, c);
     colL = XR - w - 28;
@@ -362,7 +373,8 @@ static void footer() {
 
   if (!wx.cur.valid && simIcon < 0) {
     const char *m = !cfg.hasLoc ? T(S_SET_LOCATION) : wx.lastError[0] ? wx.lastError : T(S_WX_LOADING);
-    wrap(m, XL + avail / 2, Y_COND, avail, 22, 2, onSky(Y_COND, 215), 0, F_T16);
+    uint16_t c = onSky(Y_COND, 215);
+    wrap(m, XL + avail / 2, Y_COND, avail, 22, 2, c, c, F_T16);
     return;
   }
   // icon
@@ -381,7 +393,7 @@ static void footer() {
     tft.fillSmoothRoundRect(XL - 2, Y_COND - 15, w, 21, 10, bg, READ_BACK);
     text(ev, XL - 2 + w / 2, Y_COND, CENTER, tc, bg, F_T13);
   } else {
-    text(fit(wxConditionText(skyIcon), avail, F_T16), XL, Y_COND, LEFT, TFT_WHITE, 0, F_T16);
+    label(fit(wxConditionText(skyIcon), avail, F_T16), XL, Y_COND, LEFT, TFT_WHITE, F_T16);
   }
   // line 2: Home Assistant, or today's high and low
   uint16_t c2 = onSky(Y_HILO, 235);
@@ -389,27 +401,28 @@ static void footer() {
   const WxDay &d = wx.days[0];
   char hl[40];
   snprintf(hl, sizeof(hl), T(S_HIGH_LOW), temp(d.tmax10).c_str(), temp(d.tmin10).c_str());
-  text(fit(hl, avail, F_T16), XL, Y_HILO, LEFT, c2, 0, F_T16);
+  label(fit(hl, avail, F_T16), XL, Y_HILO, LEFT, c2, F_T16);
 }
 
 // ------------------------------------------------------------------ composition
 static void renderStrip(StripCanvas &c) {
-  SC = &c;
   SB = c.pixels();
   SY0 = c.top();
   SH = c.rows();
-  c.setCallback(readBack);  // text blends with the real background
   computeSky();
   skyFill();
   stars();
   header();
   footer();
-  c.setCallback(nullptr);
 }
 
 // Render the rows ya..yb and push them to the display
 static void compose(int ya, int yb) {
   uint32_t t0 = millis();
+#if FRAME_BUFFER
+  renderStrip(lcd);  // everything: fast enough here
+  renderMs = millis() - t0;
+#else
   StripCanvas sc(&lcd);
   if (!sc.begin(16)) return;
   for (int y = (ya / 16) * 16; y < yb && y < 240; y += 16) {
@@ -424,6 +437,7 @@ static void compose(int ya, int yb) {
   if (sc.fontLoaded) sc.unloadFont();
   sc.deleteSprite();
   if (ya == 0 && yb >= 240) renderMs = millis() - t0;
+#endif
 }
 
 void homeDraw(bool full) {
@@ -433,7 +447,7 @@ void homeDraw(bool full) {
   }
   if (full || newMinute()) {
     haDrawn = ha.version;
-    compose(0, 240);
+    compose(0, H);
   } else if (cfg.haOnHome && ha.version != haDrawn) {
     haDrawn = ha.version;
     compose(Y_HILO - 16, Y_HILO + 6);

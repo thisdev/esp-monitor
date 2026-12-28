@@ -37,13 +37,19 @@ Implement `src/boards/board.h`:
 | `show()` | called after every drawing |
 | `tapped()` | true once per tap or button press; `false` if there is neither |
 
-Everything is drawn for **240×240**. There are two ways to get that on the display:
+Everything is laid out on a grid **240 units wide and at least 240 high**. There are two ways to get
+that on the display:
 
 - **The display has 240×240 pixels and TFT_eSPI knows its controller:** configure TFT_eSPI with build
   flags. `show()` stays empty. Example: `smalltv-ultra`.
 - **Any other display:** build with `-D FRAME_BUFFER=1`. `ui::lcd` is then a picture in memory
-  (115 KB, so not on an ESP8266). `show()` scales it and sends it with your own driver.
+  (115 KB for 240×240, so not on an ESP8266). `show()` sends it with your own driver.
   Example: `waveshare-amoled-18`.
+
+For more pixels than 240×240, set the size of the picture with `-D SCREEN_W=…` and `-D SCREEN_H=…`.
+A layout unit is then `SCREEN_W / 240` pixels, and a picture higher than wide gives the screens more
+room (`ui::XH`). The fonts exist for the widths in `PICTURES` in `tools/mkfonts.py`; another width needs
+a line there and a run of the script.
 
 Check what your display driver returns: the screenshot in the web interface comes from memory and looks
 right even if the display stays black.

@@ -127,7 +127,7 @@
   X(E_CREATE_FILE, "Could not create the file") \
   X(E_STORAGE_FULL, "Storage full") \
   X(E_UPLOAD_ABORTED, "Upload aborted") \
-  X(E_PHOTO_FORMAT, "Wrong format (expected 240×240 RGB565)") \
+  X(E_PHOTO_FORMAT, "Wrong format (expected RGB565 in the size of the display)") \
   X(E_FORMAT, "Formatting failed") \
   /* ---- settings validation ---- */ \
   X(E_TEXT_EXPECTED, "%s: text expected") \

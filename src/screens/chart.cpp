@@ -59,7 +59,7 @@ void mkChart(const MkState &m, int X0, int Y0, int X1, int Y1, uint16_t col, uin
       if (!isnan(mkAt(m, j))) sum += mkAt(m, j), cnt++;
     if (!cnt) continue;
     float x = X(k), y = Y(k == last ? mkAt(m, last) : sum / cnt);
-    if (px >= 0) tft.drawWideLine(px, py, x, y, lw, col, bg);
+    if (px >= 0) tft.drawWideLine(px, py, x, y, lw, col, below(bg));
     px = x;
     py = y;
   }

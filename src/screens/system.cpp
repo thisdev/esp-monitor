@@ -13,7 +13,7 @@ using namespace ui;
 void systemDraw(bool full) {
   if (!full && now.tm_sec % 5) return;
   if (full) title(T(S_SYSTEM));
-  const int X = 10, Y = 40, CWD = W - 2 * X, RH = 26, ROWS = 7;
+  const int X = 10, Y = 40 + XH / 8, CWD = W - 2 * X, ROWS = 7, RH = (SAFE_B - Y) / ROWS;
   if (full) card(X, Y, CWD, RH * ROWS, 14, CARD);
   int i = 0;
   char b[48];
@@ -21,10 +21,10 @@ void systemDraw(bool full) {
     int y = Y + i * RH;
     if (!full) tft.fillRect(X + 100, y + 4, CWD - 110, RH - 8, CARD);
     if (full) {
-      text(k, X + 14, y + 18, LEFT, L1, CARD, F_T13);
+      text(k, X + 14, y + RH / 2 + 5, LEFT, L1, CARD, F_T13);
       if (i < ROWS - 1) tft.drawFastHLine(X + 14, y + RH - 1, CWD - 14, SEP);
     }
-    text(fit(v, CWD - 110, F_T13), X + CWD - 14, y + 18, RIGHT, c, CARD, F_T13);
+    text(fit(v, CWD - 110, F_T13), X + CWD - 14, y + RH / 2 + 5, RIGHT, c, CARD, F_T13);
     i++;
   };
   bool sta = WiFi.status() == WL_CONNECTED;

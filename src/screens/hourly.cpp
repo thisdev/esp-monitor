@@ -33,7 +33,7 @@ static void summary(int n) {
   }
   // long sentences (some languages) step down to the smaller font before they get shortened
   const uint8_t *f = width(b, F_T16) <= W - 2 * PAD ? F_T16 : F_T13;
-  text(fit(b, W - 2 * PAD, f), PAD, 46, LEFT, L1, BG, f);
+  text(fit(b, W - 2 * PAD, f), PAD, 46 + XH / 8, LEFT, L1, BG, f);
 }
 
 void hourlyDraw(bool full) {
@@ -43,7 +43,8 @@ void hourlyDraw(bool full) {
   if (n < 2) return;
   summary(n);
 
-  const int X0 = 16, X1 = 224, Y0 = 66, Y1 = 142, R0 = 148, R1 = 166;
+  const int X0 = 16, X1 = 224, Y0 = 66 + XH / 8, Y1 = 142 + XH * 5 / 8, R0 = Y1 + 6, R1 = R0 + 18 + XH / 8;
+  const int FOOT = 216 + XH - XH / 8;
   int16_t lo = INT16_MAX, hi = INT16_MIN;
   int imin = 0, imax = 0;
   for (int i = 0; i < n; i++) {
@@ -74,7 +75,7 @@ void hourlyDraw(bool full) {
   for (int i = 0; i < n - 1; i++) {
     float t = (wx.hours[i].t10 + wx.hours[i + 1].t10) / 20.0f;
     tft.drawWideLine(X0 + i * step, Y(wx.hours[i].t10), X0 + (i + 1) * step, Y(wx.hours[i + 1].t10), 3,
-                     tempColor(t), BG);
+                     tempColor(t), below(BG));
   }
   // high and low
   auto mark = [&](int i, bool top) {
@@ -102,12 +103,12 @@ void hourlyDraw(bool full) {
   for (int i = 0; i < n - 3; i += 6) {
     String l = i == 0 ? String(T(S_NOW)) : hourLabel(wx.hours[i].hour);
     int x = X0 + i * step;
-    text(l, max(x, X0 + 14), 184, CENTER, L3, BG, F_T11);
+    text(l, max(x, X0 + 14), R1 + 18, CENTER, L3, BG, F_T11);
   }
   // footer: high and low with their time
   char b[48];
   snprintf(b, sizeof(b), "↑ %s  %s", temp(hi).c_str(), hourLabel(wx.hours[imax].hour).c_str());
-  text(b, PAD, 216, LEFT, L2, BG, F_T13);
+  text(b, PAD, FOOT, LEFT, L2, BG, F_T13);
   snprintf(b, sizeof(b), "↓ %s  %s", temp(lo).c_str(), hourLabel(wx.hours[imin].hour).c_str());
-  text(b, W - PAD, 216, RIGHT, L2, BG, F_T13);
+  text(b, W - PAD, FOOT, RIGHT, L2, BG, F_T13);
 }

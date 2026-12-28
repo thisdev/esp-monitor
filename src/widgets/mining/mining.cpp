@@ -311,17 +311,17 @@ static uint16_t ageColour(uint8_t age, uint8_t lv, bool gold) {
 static float reach(uint8_t lv) { return constrain((lv / 200.0f - 0.6f) / 0.45f, 0.08f, 1.0f); }
 
 // ---------------------------------------------------------------- ring
-static const int C = 120;            // centre of the screen
+static const int C = 120, CY = H / 2;  // centre of the screen
 static const float R0 = 91, RL = 13;  // the spokes start here, longest spoke
 static uint8_t shown[60];            // levels on the display
 
 static void spoke(uint8_t k, uint8_t lv, uint16_t col, float wide = 2.2f) {
   float a = k * (float)PI / 30, s = sinf(a), c = -cosf(a), r1 = R0 + RL * reach(lv);
   if (cap) {  // screenshot: skip what is outside this strip
-    float y0 = C + c * R0, y1 = C + c * r1;
+    float y0 = CY + c * R0, y1 = CY + c * r1;
     if (max(y0, y1) + 4 < cap->top() || min(y0, y1) - 4 > cap->top() + cap->rows()) return;
   }
-  tft.drawWedgeLine(C + s * R0, C + c * R0, C + s * r1, C + c * r1, wide, wide, col, BG);
+  tft.drawWedgeLine(C + s * R0, CY + c * R0, C + s * r1, CY + c * r1, wide, wide, col, BG);
 }
 
 // Dark spokes as long as the target lie below, so missing hashrate shows
@@ -351,21 +351,21 @@ static void lap(const uint8_t *h, bool gold) {
 // Value and label in a corner of the screen, outside the ring
 static void corner(uint8_t slot, bool right, bool bottom, const char *label, const String &v, uint16_t col,
                    const uint8_t *f = F_T16) {
-  static const int CW = 37;
+  static const int CW = 37, DY = XH / 5;  // away from the round corners of higher displays
   int x = right ? SAFE_R - 1 : SAFE_L + 1;
   Align al = right ? RIGHT : LEFT;
-  if (fullDraw) text(label, x, bottom ? 227 : 20, al, cool(), BG, F_T11);
+  if (fullDraw) text(label, x, bottom ? H - 13 - DY : 20 + DY, al, cool(), BG, F_T11);
   if (!fresh(slot, v, col)) return;
-  int y = bottom ? 212 : 38;
+  int y = bottom ? H - 28 - DY : 38 + DY;
   clear(right ? x - CW + 1 : x, y - 13, CW, 17);
   text(v, x, y, al, col, BG, width(v.c_str(), f) <= CW ? f : F_T13);
 }
 
 static void inner(uint8_t slot, int x, const char *label, const String &v, uint16_t col) {
-  if (fullDraw) text(label, x, 188, CENTER, cool(), BG, F_T11);
+  if (fullDraw) text(label, x, CY + 68, CENTER, cool(), BG, F_T11);
   if (!fresh(slot, v, col)) return;
-  clear(x - 29, 160, 58, 17);
-  text(v, x, 173, CENTER, col, BG, width(v.c_str(), F_T16) <= 56 ? F_T16 : F_T13);
+  clear(x - 29, CY + 40, 58, 17);
+  text(v, x, CY + 53, CENTER, col, BG, width(v.c_str(), F_T16) <= 56 ? F_T16 : F_T13);
 }
 
 static String celsius(int16_t t) { return t > 0 ? String(t) + "°" : String("–"); }
@@ -381,10 +381,10 @@ static void drawMiner(uint8_t i) {
     if (!fullDraw) return;
     ring(nullptr, false);
     const uint8_t *f = width(minerName(i), F_T20) <= 150 ? F_T20 : F_T16;
-    text(fit(minerName(i), 150, f), C, 100, CENTER, L1, BG, f);
-    wrap(widgetText(widgetLangs_, m.error ? m.error : W_LOADING), C, 126, 150, 18, 3, m.error ? ORANGE : cool(), BG,
+    text(fit(minerName(i), 150, f), C, CY - 20, CENTER, L1, BG, f);
+    wrap(widgetText(widgetLangs_, m.error ? m.error : W_LOADING), C, CY + 6, 150, 18, 3, m.error ? ORANGE : cool(), BG,
          F_T13);
-    if (m.name[0]) text(address(i), C, 186, CENTER, L3, BG, F_T11);
+    if (m.name[0]) text(address(i), C, CY + 66, CENTER, L3, BG, F_T11);
     return;
   }
 
@@ -404,8 +404,8 @@ static void drawMiner(uint8_t i) {
 
   const char *name = m.block ? TX(BLOCK) : minerName(i);
   if (fresh(4, name)) {
-    clear(C - 50, 49, 100, 15);
-    text(fit(name, 100, F_T13), C, 60, CENTER, m.block ? YELLOW : mint(), BG, F_T13);
+    clear(C - 50, CY - 71, 100, 15);
+    text(fit(name, 100, F_T13), C, CY - 60, CENTER, m.block ? YELLOW : mint(), BG, F_T13);
   }
 
   const char *unit;
@@ -416,10 +416,10 @@ static void drawMiner(uint8_t i) {
     // touch the spokes, so they are narrower at the top
     auto wipe = [](int x0, int x1) {
       int a = max(x0, C - 69), b = min(x1, C + 69);
-      if (b > a) clear(a, 66, b - a, 12);
-      if (x1 > x0) clear(x0, 78, x1 - x0, 56);
+      if (b > a) clear(a, CY - 54, b - a, 12);
+      if (x1 > x0) clear(x0, CY - 42, x1 - x0, 56);
     };
-    const int y = 122, at = v.indexOf(T(S_DECIMAL));
+    const int y = CY + 2, at = v.indexOf(T(S_DECIMAL));
     String a = at < 0 ? v : v.substring(0, at), b = at < 0 ? String() : v.substring(at + 1);
     const int gap = b.length() ? 14 : 0, wa = width(a.c_str(), F_TEMP), w = wa + gap + width(b.c_str(), F_TEMP);
     const int x = C - w / 2, xb = x + wa + gap;
@@ -439,8 +439,8 @@ static void drawMiner(uint8_t i) {
       if (v[at] == ',') tft.drawWedgeLine(xb - 6, y - 4, xb - 10, y + 8, 3.6f, 2.2f, col, BG);
       else tft.fillSmoothCircle(xb - 6, y - 4, 4, col, BG);
     }
-    clear(C - 30, 134, 60, 16);
-    text(unit, C, 146, CENTER, cool(), BG, F_T16);
+    clear(C - 30, CY + 14, 60, 16);
+    text(unit, C, CY + 26, CENTER, cool(), BG, F_T16);
   }
 
   inner(6, 88, TX(BEST), bigNumber(m.best), m.block ? YELLOW : mint());
@@ -471,20 +471,21 @@ static void drawOverview(uint8_t n) {
   }
   lapDue = false;
   char b[40];
-  if (fullDraw) text(TX(TITLE), PAD, 24, LEFT, mint(), BG, F_T13);
+  const int TOP = XH / 8, NUM = 73 + XH / 5;  // offset of the title, baseline of the hashrate
+  if (fullDraw) text(TX(TITLE), PAD, 24 + TOP, LEFT, mint(), BG, F_T13);
   snprintf(b, sizeof(b), TX(ONLINE), online, n);
   if (fresh(0, b)) {
-    clear(90, 12, R - 90 + 1, 17);
-    text(b, R, 24, RIGHT, online < n ? ORANGE : cool(), BG, F_T13);
+    clear(90, 12 + TOP, R - 90 + 1, 17);
+    text(b, R, 24 + TOP, RIGHT, online < n ? ORANGE : cool(), BG, F_T13);
   }
 
   const char *unit;
   String v = hashrate(ghs, unit);
   if (fresh(1, v + unit)) {
-    clear(PAD - 2, 35, 112, 47);
-    clear(124, 58, 34, 18);  // the unit; "BEST" is above it
-    int w = text(v, PAD - 2, 73, LEFT, L1, BG, F_NUM_L);
-    text(unit, PAD + w + 3, 73, LEFT, cool(), BG, F_T16);
+    clear(PAD - 2, NUM - 38, 112, 47);
+    clear(124, NUM - 15, 34, 18);  // the unit; "BEST" is above it
+    int w = text(v, PAD - 2, NUM, LEFT, L1, BG, F_NUM_L);
+    text(unit, PAD + w + 3, NUM, LEFT, cool(), BG, F_T16);
   }
   auto side = [](uint8_t slot, int x, int y, const char *label, const String &v) {
     if (!fresh(slot, v)) return;
@@ -492,11 +493,11 @@ static void drawOverview(uint8_t n) {
     int w = text(v, R, y, RIGHT, L1, BG, F_T16);
     text(label, R - w - 5, y, RIGHT, cool(), BG, F_T11);
   };
-  side(2, 124, 52, TX(BEST), bigNumber(best));
-  side(3, 158, 73, "J/TH", efficiency(watts, ghs));
+  side(2, 124, NUM - 21, TX(BEST), bigNumber(best));
+  side(3, 158, NUM, "J/TH", efficiency(watts, ghs));
 
   // the last hour of all miners together, now on the right
-  static const int BY = 104, BH = 20;
+  static const int BH = 20 + XH / 5, BY = NUM + 11 + BH;
   for (uint8_t age = 0; age < 60; age++) {
     uint8_t k = (head + 60 - age) % 60;
     float sum = 0;
@@ -509,7 +510,7 @@ static void drawOverview(uint8_t n) {
   }
 
   // one row per miner: state, name, temperature, hashrate
-  const int Y0 = 112, rh = min(28, (SAFE_B - Y0) / n);
+  const int Y0 = BY + 8, rh = min(28 + XH / 8, (SAFE_B - Y0) / n);
   const uint8_t *f = n <= 4 ? F_T16 : F_T13;
   for (uint8_t i = 0; i < n; i++) {
     const Miner &m = miners[i];
@@ -557,7 +558,7 @@ static void draw(bool full) {
   if (!full && drawnVersion == version && !lapDue) return;
   uint8_t n = minerCount(), p = page < pages() ? page : 0;
   if (!n) {
-    if (full) wrap(TX(MINERS_HINT), 120, 80, 200, 20, 6, L2, BG, F_T13);
+    if (full) wrap(TX(MINERS_HINT), 120, H / 2 - 40, 200, 20, 6, L2, BG, F_T13);
     return;
   }
   int one = n == 1 ? 0 : p - 1;  // -1 = overview

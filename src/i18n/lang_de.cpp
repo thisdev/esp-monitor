@@ -108,7 +108,7 @@
   X(E_CREATE_FILE, "Datei konnte nicht angelegt werden") \
   X(E_STORAGE_FULL, "Speicher voll") \
   X(E_UPLOAD_ABORTED, "Upload abgebrochen") \
-  X(E_PHOTO_FORMAT, "Falsches Format (erwartet 240×240 RGB565)") \
+  X(E_PHOTO_FORMAT, "Falsches Format (erwartet: RGB565 in Displaygröße)") \
   X(E_FORMAT, "Formatieren fehlgeschlagen") \
   X(E_TEXT_EXPECTED, "%s: Text erwartet") \
   X(E_TOO_LONG, "%s: zu lang") \

@@ -1,9 +1,9 @@
 // The interface between the shared code and a board: one folder per board in boards/, with a
 // board.cpp that implements it (see docs/porting.md).
 //
-// The shared code draws a 240×240 picture through ui::lcd. On a board with a 240×240 display that
-// is the display itself. A board with FRAME_BUFFER=1 gets the picture in memory instead and brings
-// it to its display in show().
+// The shared code draws a picture through ui::lcd. On a board with a 240×240 display that is the
+// display itself. A board with FRAME_BUFFER=1 gets the picture in memory instead, with SCREEN_W ×
+// SCREEN_H pixels, and brings it to its display in show().
 #pragma once
 #include <Arduino.h>
 
